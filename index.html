@@ -188,7 +188,7 @@ textarea{
 <body>
 <div class="page">
   <header class="top">
-    <div class="issue">Морское племя · Выпуск I</div>
+    <div class="issue" id="issueLine">Морское племя · Выпуск I</div>
     <h1 class="title">Следы и голоса</h1>
     <div class="actions">
       <button id="revealBtn" type="button" disabled>Осмотреть берег</button>
@@ -231,7 +231,7 @@ textarea{
   <div class="caption">
     <p id="captionText"></p>
     <div class="step-box">
-      <div class="stats" id="statsText">Ясность: 0 · Шторм: 0</div>
+      <div class="stats" id="statsText">Линия: ещё не выбрана</div>
       <button id="nextChapterBtn" type="button" disabled>Следующая глава →</button>
     </div>
   </div>
@@ -239,13 +239,11 @@ textarea{
 
 <div class="modal" id="wishModal" role="dialog" aria-modal="true">
   <div class="wish-sheet">
-    <div class="issue">Эпилог · Сезон апельсинов</div>
-    <h2>С Новым годом, Морское племя!</h2>
+    <div class="issue" id="wishLineTag">Эпилог · Сезон апельсинов</div>
+    <h2 id="wishHeading">С Новым годом, Морское племя!</h2>
     <img class="wish-art" id="wishArt" src="assets/more_i_okean_shapka_v_blog.png" alt="Море и Океан">
     <blockquote class="wish-quote" id="wishQuote"></blockquote>
-    <p style="margin:0 0 10px;font-size:14px;color:var(--soft)">
-      Оставь своё особое пожелание и прикрепи его в комментариях под блогом — или выбери одно из ста пожеланий по мотивам легенд племени.
-    </p>
+    <p id="wishEndingNote" style="margin:0 0 10px;font-size:14px;color:var(--soft)"></p>
     <textarea id="wishInput" placeholder="Напиши своё особое пожелание для Лавины, Белого Ворона и Морского племени..."></textarea>
     <div class="status" id="wishStatus"></div>
     <ul class="wish-list" id="wishList"></ul>
@@ -364,28 +362,42 @@ const WISHES_100 = [
   'Пусть краски вашего мира никогда не тускнеют. Ни в зимних историях Морского племени, ни в жизни.'
 ];
 
-/* order: ['raven','lavina'] или ['lavina','raven'] — кто говорит первым по сюжету */
 const SCENES = [
   {
-    id:'east', name:'Берег и жемчужина', folio:'Глава I · Урок у моря', file:'east.webp',
+    id:'east', name:'Побережье и жемчужина', folio:'Глава I · Урок у моря', file:'east.webp',
     order:['raven','lavina'],
     spots:[
-      { id:'e1', x:36, y:44, r:22, note:'Перья чаек у кромки воды — первый тёплый отблеск.' },
-      { id:'e2', x:66, y:62, r:24, note:'Осколок странной жемчужины всё ещё мерцает.' }
+      {
+        id:'e1', x:36, y:44, r:22,
+        byPath:{
+          light:'Перья чаек у кромки воды — первый тёплый отблеск бережного урока.',
+          storm:'Перья чаек на мокром песке — ветер уже раздувает первый вызов.'
+        }
+      },
+      {
+        id:'e2', x:66, y:62, r:24,
+        byPath:{
+          light:'Жемчужина осталась целой — тихое напоминание, что не всякую тайну нужно вскрывать.',
+          storm:'Осколок странной жемчужины всё ещё мерцает — треснувший трофей моря.'
+        }
+      }
     ],
     raven:{
       who:'Белый Ворон',
       text:'«Назови рецепт костоправа, Лавина. И помни: странную жемчужину лучше не трогать».',
       opts:[
-        { label:'«Две ветки и вьюнок или водоросль»', clarity:1, storm:0, note:'Рецепт верен. Теперь осмотри следы на берегу.' },
-        { label:'«А вдруг это яйцо? Давай разобьём!»', clarity:0, storm:2, note:'Жемчужина раскололась. Коснись осколков на песке.' }
+        { label:'«Две ветки и вьюнок» — Свет и память', path:'light', clarity:1, storm:0, note:'Линия «Свет и память»: Лавина слушает наставника.' },
+        { label:'«А вдруг это яйцо?» — Прибой и вызов', path:'storm', clarity:0, storm:2, note:'Линия «Прибой и вызов»: жемчужина раскололась.' }
       ]
     },
     lavina:{
       who:'Лавина',
-      text:'«Ой... осколки унесло в море. Ты всё-таки прав, наставник, пойдём дальше?»',
+      byPath:{
+        light:'«Я запомнила рецепт. Давай осмотрим побережье бережно, не спугнув прибой».',
+        storm:'«Осколки унесло в море... Зато я проверила, что скрывалось внутри!»'
+      },
       opts:[
-        { label:'Принять урок', clarity:1, storm:0, note:'Глава пройдена. Нажми «Следующая глава →».' }
+        { label:'Продолжить путь', clarity:1, storm:0, note:'Глава завершена. Переходи к «Серому утру».' }
       ]
     }
   },
@@ -398,17 +410,23 @@ const SCENES = [
     ],
     lavina:{
       who:'Лавина',
-      text:'«ААА! Почему всё такое серое?! Как мы будем праздновать Новый год?»',
+      byPath:{
+        light:'«Утро серое, но я помню запах апельсинов. Попробуем вернуть краски по крупицам?»',
+        storm:'«ААА! Всё стало серым из-за моей дерзости! Но я не сдамся — найдём выход!»'
+      },
       opts:[
-        { label:'Собрать тёплые воспоминания', clarity:1, storm:0, note:'В сердце затеплился свет. Осмотри следы у рощи.' }
+        { label:'Осмотреть рощу', clarity:1, storm:0, note:'Коснись меток среди белых крон.' }
       ]
     },
     raven:{
       who:'Белый Ворон',
-      text:'«Даже если мир потерял краски, мы можем найти их в своих сердцах. Сообщу малому кругу».',
+      byPath:{
+        light:'«Так и бывает: тихий шаг лечит сильнее спешки. Сообщу малому кругу».',
+        storm:'«Даже в бурю у тебя есть огонь. Понесём этот вызов к северному утёсу».'
+      },
       opts:[
-        { label:'«Подарим краски близким»', clarity:2, storm:0, note:'Племя нашло опору. Переходи к северному утёсу.' },
-        { label:'«Может, само пройдёт...»', clarity:0, storm:1, note:'Тревога осталась, но путь открыт.' }
+        { label:'Удержать линию Света', path:'light', clarity:2, storm:0, note:'Выбрали спокойную память.' },
+        { label:'Принять линию Прибоя', path:'storm', clarity:0, storm:1, note:'Выбрали жёсткий ветер.' }
       ]
     }
   },
@@ -421,17 +439,22 @@ const SCENES = [
     ],
     raven:{
       who:'Белый Ворон',
-      text:'«Старый Смотритель когда-то провёл племя через неизвестность. Даже в бурю у нас есть ориентир».',
+      byPath:{
+        light:'«Смотритель Маяка учил нас читать знаки. Посмотри, как мягко ложится свет».',
+        storm:'«Ветер бьёт в утёс, но старый камень всё ещё держит наш курс».'
+      },
       opts:[
-        { label:'Сверить путь по звёздам', clarity:1, storm:0, note:'Ориентир найден. Коснись меток на утёсе.' },
-        { label:'Идти напролом к маяку', clarity:0, storm:1, note:'Ветер усилился. Осмотри следы перед подъёмом.' }
+        { label:'Идти по знакам предков', clarity:1, storm:0, note:'Ориентир найден.' }
       ]
     },
     lavina:{
       who:'Лавина',
-      text:'«Смотри, как красиво снег ложится на камни! А маяк уже совсем рядом?»',
+      byPath:{
+        light:'«Кажется, я начинаю понимать, зачем нужны старые легенды».',
+        storm:'«Пусть ветер воет — мы всё равно дойдём до башни!»'
+      },
       opts:[
-        { label:'Да, за следующим поворотом', clarity:1, storm:0, note:'Северный путь пройден.' }
+        { label:'Спуститься к маяку', clarity:1, storm:0, note:'Северный утёс пройден.' }
       ]
     }
   },
@@ -444,21 +467,27 @@ const SCENES = [
     ],
     raven:{
       who:'Белый Ворон',
-      text:'«Прошлое учит нас не совершать ошибок, но мы сами можем стать героями новых легенд».',
+      byPath:{
+        light:'«Прошлое учит беречь своих — и вы уже стали героями новой легенды».',
+        storm:'«Шрамы моря не стыд, если из них рождается сила защищать племя».'
+      },
       opts:[
-        { label:'Помнить о настоящем', clarity:1, storm:0, note:'Память берега проявилась. Осмотри следы у башни.' }
+        { label:'Осмотреть порог маяка', clarity:1, storm:0, note:'Коснись следов у башни.' }
       ]
     },
     lavina:{
       who:'Лавина',
-      text:'«Я больше не буду разбивать незнакомое. Пойдём к южному заливу?»',
+      byPath:{
+        light:'«Я готова к южному побережью. Пойдём бережно».',
+        storm:'«Пора проверить, что ждёт нас на южном побережье!»'
+      },
       opts:[
-        { label:'Да, пойдём вместе', clarity:1, storm:0, note:'Лавина и Ворон готовы идти дальше.' }
+        { label:'К южному побережью', clarity:1, storm:0, note:'Курс на южное побережье.' }
       ]
     }
   },
   {
-    id:'south', name:'Южная отмель', folio:'Глава V · Прибой', file:'south.webp',
+    id:'south', name:'Южное побережье', folio:'Глава V · Прибой', file:'south.webp',
     order:['lavina','raven'],
     spots:[
       { id:'so1', x:30, y:64, r:24, note:'Лента водорослей, полезная для целителей.' },
@@ -466,16 +495,22 @@ const SCENES = [
     ],
     lavina:{
       who:'Лавина',
-      text:'«Смотри, у обломков уже проступает цвет — и дыхание моря стало мягче».',
+      byPath:{
+        light:'«На южном побережье волны шепчут тихо — и цвет возвращается сам».',
+        storm:'«Даже здесь пена не гасит азарт — смотри, как ярко блестит галька!»'
+      },
       opts:[
-        { label:'Подойти ближе к воде', clarity:1, storm:0, note:'Осмотри следы на южной отмели.' }
+        { label:'Собрать дары побережья', clarity:1, storm:0, note:'Осмотри метки на песке.' }
       ]
     },
     raven:{
       who:'Белый Ворон',
-      text:'«Затерянный остров учит знать свои силы. Впереди — последний берег».',
+      byPath:{
+        light:'«Затерянный остров учит знать меру. Мы прошли южное побережье достойно».',
+        storm:'«Ты научилась держать удар. Впереди — обломки старого корабля».'
+      },
       opts:[
-        { label:'Идти к кораблю', clarity:1, storm:0, note:'Южная отмель пройдена.' }
+        { label:'Подойти к кораблю', clarity:1, storm:0, note:'Южное побережье пройдено.' }
       ]
     }
   },
@@ -488,14 +523,20 @@ const SCENES = [
     ],
     raven:{
       who:'Белый Ворон',
-      text:'«Видишь? Краски вернулись — и в лагере уже пахнет апельсинами».',
+      byPath:{
+        light:'«Краски вернулись мягко — как свет в конце долгой зимы».',
+        storm:'«Мы выстояли против бури — и даже у обломков зазвучал праздник».'
+      },
       opts:[
-        { label:'Послушать слово Лавины', clarity:1, storm:0, note:'Собери последние следы у корабля.' }
+        { label:'Послушать Лавину', clarity:1, storm:0, note:'Собери последние следы у корабля.' }
       ]
     },
     lavina:{
       who:'Лавина',
-      text:'«С Новым годом, Морское племя! Пора открыть книгу пожеланий».',
+      byPath:{
+        light:'«С Новым годом, Морское племя! Пора подарить всем светлые слова».',
+        storm:'«С Новым годом, Морское племя! Наша буря обернулась праздником!»'
+      },
       opts:[
         { label:'Открыть финал и пожелания', clarity:1, storm:0, ending:true, note:'Путешествие завершено.' }
       ]
@@ -503,9 +544,9 @@ const SCENES = [
   }
 ];
 
-const KEY = 'vozrashchenieAlmanac_v4';
+const KEY = 'vozrashchenieAlmanac_v6';
 let state = {
-  unlocked:0, current:0,
+  unlocked:0, current:0, path:'light',
   found:[], picked:{}, clarity:0, storm:0,
   actor:null, epilogueDone:false, wishIdx:0,
   wishes:[WISHES_100[0]]
@@ -524,23 +565,24 @@ function save(){
 
 function scenePhase(sc){
   const [first, second] = sc.order;
-  const k1 = sc.id + ':' + first;
-  const k2 = sc.id + ':' + second;
   const spotsDone = sc.spots.every(s => state.found.includes(s.id));
-
-  if(state.picked[k1] === undefined) return 'first';
+  if(state.picked[sc.id + ':' + first] === undefined) return 'first';
   if(!spotsDone) return 'spots';
-  if(state.picked[k2] === undefined) return 'second';
+  if(state.picked[sc.id + ':' + second] === undefined) return 'second';
   return 'done';
 }
-
 function isSceneComplete(sc){ return scenePhase(sc) === 'done'; }
+
+function spotNote(sp){
+  return sp.byPath ? (sp.byPath[state.path] || sp.note || '') : (sp.note || '');
+}
 
 function chroma(){
   const totalSpots = SCENES.reduce((n,s)=>n+s.spots.length,0);
   const f = state.found.length / Math.max(1,totalSpots);
   const d = Object.keys(state.picked).length / (SCENES.length * 2);
-  return Math.max(0, Math.min(1, f * 0.55 + d * 0.45 - Math.max(0, state.storm - 2) * 0.08));
+  const pathBonus = state.path === 'light' ? 0.05 : -0.05;
+  return Math.max(0, Math.min(1, f * 0.55 + d * 0.4 + pathBonus - Math.max(0, state.storm - 2) * 0.06));
 }
 function buildMask(scene){
   const g = [];
@@ -562,18 +604,19 @@ function render(){
   const ch = chroma();
   const pct = Math.round(ch * 100);
   const isLast = state.current === SCENES.length - 1;
+  const pathLabel = state.path === 'storm' ? 'Прибой и вызов' : 'Свет и память';
 
   document.documentElement.style.setProperty('--chroma', ch.toFixed(3));
-  document.documentElement.style.setProperty('--storm', Math.min(1, state.storm / 4).toFixed(3));
+  document.documentElement.style.setProperty('--storm', Math.min(1, (state.path === 'storm' ? 0.45 : 0) + state.storm / 5).toFixed(3));
   $('scene').style.setProperty('--mask', buildMask(sc));
 
+  $('issueLine').textContent = `Морское племя · Линия: ${pathLabel}`;
   $('bgGray').src = 'assets/' + sc.file;
   $('bgColor').src = 'assets/' + sc.file;
   $('folio').textContent = sc.folio;
   $('meter').textContent = `Краски племени: ${pct}%`;
-  $('statsText').textContent = `Ясность: ${state.clarity} · Шторм: ${state.storm}`;
+  $('statsText').textContent = `Линия: ${pathLabel} · Ясность ${state.clarity} / Шторм ${state.storm}`;
 
-  /* Лента глав: открыты пройденные и текущая */
   const strip = $('strip');
   strip.innerHTML = '';
   SCENES.forEach((item, i) => {
@@ -586,7 +629,6 @@ function render(){
     strip.appendChild(b);
   });
 
-  /* Состояние персонажей по хронологии */
   const canTalkFirst = phase === 'first' || phase === 'done';
   const canTalkSecond = phase === 'second' || phase === 'done';
   const setActor = (who, canTalk, isNext) => {
@@ -604,7 +646,6 @@ function render(){
   setActor('raven', sc.order[0] === 'raven' ? canTalkFirst : canTalkSecond,
     (phase === 'first' && first === 'raven') || (phase === 'second' && second === 'raven'));
 
-  /* Метки следов активны только на этапе 'spots' (или уже найденные для пересмотра) */
   const spotsEl = $('spots');
   spotsEl.innerHTML = '';
   const nextSpot = sc.spots.find(s => !state.found.includes(s.id));
@@ -612,42 +653,41 @@ function render(){
     const b = document.createElement('button');
     const done = state.found.includes(sp.id);
     const active = phase === 'spots' || done;
+    const note = spotNote(sp);
     b.className = 'spot' + (done ? ' found' : '') + (phase === 'spots' && nextSpot && nextSpot.id === sp.id ? ' next-step' : '');
     b.disabled = !active;
     b.style.left = sp.x + '%';
     b.style.top = sp.y + '%';
-    b.title = done ? sp.note : (phase === 'spots' ? 'Коснуться следа' : 'Сначала заверши диалог');
+    b.title = done ? note : (phase === 'spots' ? 'Коснуться следа' : 'Сначала заверши диалог');
     b.onclick = () => {
       if(!state.found.includes(sp.id)) state.found.push(sp.id);
-      $('captionText').textContent = sp.note;
+      $('captionText').textContent = note;
       save(); render();
     };
     spotsEl.appendChild(b);
   });
 
-  /* Подсказка шага */
   const prompts = {
-    first: `Шаг 1/3: нажми на ${first === 'lavina' ? 'Лавину' : 'Белого Ворона'}, чтобы начать главу.`,
-    spots: `Шаг 2/3: коснись меток на берегу (${sc.spots.filter(s=>state.found.includes(s.id)).length}/${sc.spots.length}), чтобы проявить краски.`,
-    second: `Шаг 3/3: теперь нажми на ${second === 'lavina' ? 'Лавину' : 'Белого Ворона'}, чтобы подвести итог.`,
+    first: `Шаг 1/3: нажми на ${first === 'lavina' ? 'Лавину' : 'Белого Ворона'}, чтобы задать ход главы.`,
+    spots: `Шаг 2/3: коснись меток на побережье (${sc.spots.filter(s=>state.found.includes(s.id)).length}/${sc.spots.length}), чтобы проявить краски.`,
+    second: `Шаг 3/3: нажми на ${second === 'lavina' ? 'Лавину' : 'Белого Ворона'}, чтобы закрыть главу.`,
     done: isLast ? 'Все главы пройдены — открой финал и пожелания.' : 'Глава завершена — нажми «Следующая глава →».'
   };
   if(!state.actor) $('captionText').textContent = prompts[phase];
 
-  /* Кнопки навигации */
   $('revealBtn').disabled = state.found.length === 0 && !state.epilogueDone;
   $('wishBtn').disabled = !state.epilogueDone;
   $('nextChapterBtn').disabled = !isSceneComplete(sc) || isLast;
   $('nextChapterBtn').textContent = isLast ? 'Последняя глава' : 'Следующая глава →';
 
-  /* Облачко диалога */
   const bubble = $('bubble');
   if(state.actor && sc[state.actor]){
     const dlg = sc[state.actor];
     const key = sc.id + ':' + state.actor;
+    const lineText = dlg.byPath ? (dlg.byPath[state.path] || dlg.text) : dlg.text;
     bubble.classList.add('open');
     $('bubbleWho').textContent = dlg.who;
-    $('bubbleText').textContent = dlg.text;
+    $('bubbleText').textContent = lineText;
     const optsEl = $('bubbleOpts');
     optsEl.innerHTML = '';
     dlg.opts.forEach((opt, idx) => {
@@ -656,6 +696,7 @@ function render(){
       b.className = isPicked ? 'picked' : '';
       b.textContent = opt.label + (isPicked ? ' ✓' : '');
       b.onclick = () => {
+        if(opt.path) state.path = opt.path;
         if(state.picked[key] === undefined){
           state.clarity = Math.max(0, state.clarity + (opt.clarity || 0));
           state.storm = Math.max(0, state.storm + (opt.storm || 0));
@@ -682,7 +723,13 @@ function render(){
 }
 
 function renderWishModal(){
+  const isStorm = state.path === 'storm' && state.storm >= state.clarity;
   $('wishArt').src = WISH_ART;
+  $('wishLineTag').textContent = isStorm ? 'Эпилог · Память о буре' : 'Эпилог · Светлый возврат';
+  $('wishHeading').textContent = isStorm ? 'Сквозь шторм — к новому году' : 'С Новым годом, Морское племя!';
+  $('wishEndingNote').textContent = isStorm
+    ? 'Вы прошли путь Прибоя и вызова: краски вернулись сквозь ветер, напоминая, что племя умеет держать удар.'
+    : 'Вы прошли путь Света и памяти: краски проявились бережно, а легенды предков стали частью вашего сегодня.';
   $('wishQuote').textContent = WISHES_100[state.wishIdx % WISHES_100.length];
   $('wishList').innerHTML = state.wishes.map(w => `<li>${w}</li>`).join('');
 }
@@ -733,7 +780,7 @@ $('resetBtn').onclick = () => {
   if(!confirm('Начать историю заново?')) return;
   const kept = state.wishes;
   localStorage.removeItem(KEY);
-  state = {unlocked:0,current:0,found:[],picked:{},clarity:0,storm:0,actor:null,epilogueDone:false,wishIdx:0,wishes:kept};
+  state = {unlocked:0,current:0,path:'light',found:[],picked:{},clarity:0,storm:0,actor:null,epilogueDone:false,wishIdx:0,wishes:kept};
   render();
 };
 
