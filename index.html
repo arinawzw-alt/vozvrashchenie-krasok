@@ -43,14 +43,14 @@ body{
 button,textarea{font:inherit;color:var(--ink)}
 button{
   cursor:pointer;
-  background:hsla(var(--h), var(--s), var(--l), .82);
+  background:hsla(var(--h), var(--s), var(--l), .84);
   border:1px solid var(--rule);
   border-radius:2px;
   padding:7px 13px;
   transition:.2s ease;
 }
-button:hover{border-color:var(--sea);color:var(--sea)}
-button:disabled{opacity:.4;cursor:not-allowed}
+button:hover:not(:disabled){border-color:var(--sea);color:var(--sea)}
+button:disabled{opacity:.36;cursor:not-allowed}
 
 .page{max-width:1240px;margin:0 auto;padding:18px 20px 42px}
 .top{
@@ -69,6 +69,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
   border:none;background:none;padding:2px 0 5px;white-space:nowrap;
   color:var(--soft);position:relative;
 }
+.strip button.done{color:var(--sea)}
 .strip button.active{color:var(--ink);font-weight:600}
 .strip button.active::after{
   content:"";position:absolute;left:0;right:0;bottom:-11px;height:2px;background:var(--amber);
@@ -107,11 +108,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
   position:absolute;bottom:3%;z-index:4;border:none;background:none;padding:0;
   display:flex;flex-direction:column;align-items:center;
 }
-.actor:hover{transform:translateY(-3px)}
+.actor:hover:not(:disabled){transform:translateY(-3px)}
 .actor img{
   height:clamp(102px,23%,190px);width:auto;object-fit:contain;
   filter:drop-shadow(0 9px 14px rgba(23,41,54,.35));
-  transition:transform .2s ease;
 }
 .actor.raven img{height:clamp(94px,21%,172px)}
 .actor.lavina{left:6%}
@@ -121,21 +121,23 @@ button:disabled{opacity:.4;cursor:not-allowed}
   background:hsla(var(--h), var(--s), var(--l), .92);
   padding:2px 8px;border:1px solid var(--rule);
 }
-.actor.pulse .actor-hint{border-color:var(--amber);color:var(--amber)}
+.actor.ready .actor-hint{border-color:var(--amber);color:var(--amber);font-weight:600}
+.actor.done .actor-hint{border-color:var(--sea);color:var(--sea)}
 
 .spot{
-  position:absolute;z-index:4;width:28px;height:28px;margin:-14px 0 0 -14px;
+  position:absolute;z-index:4;width:30px;height:30px;margin:-15px 0 0 -15px;
   border-radius:50%;padding:0;
-  background:hsla(var(--h), var(--s), var(--l), .9);
+  background:hsla(var(--h), var(--s), var(--l), .92);
   border:1.5px solid var(--sea);
   box-shadow:0 0 0 4px hsla(var(--h), var(--s), var(--l), .45);
 }
+.spot.next-step{border-color:var(--amber);box-shadow:0 0 0 6px hsla(35, 70%, 52%, .35)}
 .spot.found{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:var(--amber);border-color:var(--bg);box-shadow:none}
 
 .bubble{
   position:absolute;z-index:6;left:50%;bottom:24%;transform:translateX(-50%);
   width:min(660px,92%);
-  background:hsla(var(--h), var(--s), var(--l), .96);
+  background:hsla(var(--h), var(--s), var(--l), .97);
   border:1px solid var(--ink);padding:15px 18px;
   box-shadow:0 16px 40px rgba(15,28,39,.28);display:none;
 }
@@ -146,10 +148,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .bubble-opts button.picked{border-color:var(--amber);background:hsla(35, calc(20% + var(--chroma) * 55%), 52%, .2)}
 
 .caption{
-  margin-top:14px;display:flex;justify-content:space-between;align-items:baseline;gap:18px;flex-wrap:wrap;
+  margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;
   border-top:1px solid var(--rule);padding-top:12px;
 }
-.caption p{margin:0;max-width:76ch;font-size:16px;line-height:1.6;color:var(--soft)}
+.caption p{margin:0;max-width:72ch;font-size:16px;line-height:1.6;color:var(--soft)}
+.step-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .stats{font-size:13px;color:var(--soft)}
 
 .modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:18px;background:rgba(23,41,54,.62)}
@@ -188,8 +191,8 @@ textarea{
     <div class="issue">Морское племя · Выпуск I</div>
     <h1 class="title">Следы и голоса</h1>
     <div class="actions">
-      <button id="revealBtn" type="button">Осмотреть берег</button>
-      <button id="wishBtn" type="button">Финал и пожелания</button>
+      <button id="revealBtn" type="button" disabled>Осмотреть берег</button>
+      <button id="wishBtn" type="button" disabled>Финал и пожелания</button>
       <button id="resetBtn" type="button">Сброс</button>
     </div>
   </header>
@@ -208,14 +211,14 @@ textarea{
 
     <div id="spots"></div>
 
-    <button class="actor lavina pulse" id="lavinaBtn" type="button" aria-label="Поговорить с Лавиной">
+    <button class="actor lavina" id="lavinaBtn" type="button" aria-label="Поговорить с Лавиной">
       <img id="lavinaImg" src="assets/lavina.webp" alt="Лавина">
-      <span class="actor-hint">Лавина · поговорить</span>
+      <span class="actor-hint" id="lavinaHint">Лавина</span>
     </button>
 
-    <button class="actor raven pulse" id="ravenBtn" type="button" aria-label="Поговорить с Белым Вороном">
+    <button class="actor raven" id="ravenBtn" type="button" aria-label="Поговорить с Белым Вороном">
       <img src="assets/white-raven.webp" alt="Белый Ворон">
-      <span class="actor-hint">Белый Ворон · диалог</span>
+      <span class="actor-hint" id="ravenHint">Белый Ворон</span>
     </button>
 
     <div class="bubble" id="bubble" role="dialog" aria-live="polite">
@@ -227,7 +230,10 @@ textarea{
 
   <div class="caption">
     <p id="captionText"></p>
-    <div class="stats" id="statsText">Ясность: 0 · Шторм: 0</div>
+    <div class="step-box">
+      <div class="stats" id="statsText">Ясность: 0 · Шторм: 0</div>
+      <button id="nextChapterBtn" type="button" disabled>Следующая глава →</button>
+    </div>
   </div>
 </div>
 
@@ -358,10 +364,11 @@ const WISHES_100 = [
   'Пусть краски вашего мира никогда не тускнеют. Ни в зимних историях Морского племени, ни в жизни.'
 ];
 
+/* order: ['raven','lavina'] или ['lavina','raven'] — кто говорит первым по сюжету */
 const SCENES = [
   {
     id:'east', name:'Берег и жемчужина', folio:'Глава I · Урок у моря', file:'east.webp',
-    caption:'Холодные волны смывают следы охоты. Нажми на Белого Ворона или Лавину прямо в сцене.',
+    order:['raven','lavina'],
     spots:[
       { id:'e1', x:36, y:44, r:22, note:'Перья чаек у кромки воды — первый тёплый отблеск.' },
       { id:'e2', x:66, y:62, r:24, note:'Осколок странной жемчужины всё ещё мерцает.' }
@@ -370,45 +377,44 @@ const SCENES = [
       who:'Белый Ворон',
       text:'«Назови рецепт костоправа, Лавина. И помни: странную жемчужину лучше не трогать».',
       opts:[
-        { label:'«Две ветки и вьюнок или водоросль»', clarity:1, storm:0, next:1, note:'Лавина вспомнила рецепт костоправа.' },
-        { label:'«А вдруг это яйцо? Давай разобьём!»', clarity:0, storm:2, next:1, note:'Жемчужина раскололась — волна унесла осколки.' }
+        { label:'«Две ветки и вьюнок или водоросль»', clarity:1, storm:0, note:'Рецепт верен. Теперь осмотри следы на берегу.' },
+        { label:'«А вдруг это яйцо? Давай разобьём!»', clarity:0, storm:2, note:'Жемчужина раскололась. Коснись осколков на песке.' }
       ]
     },
     lavina:{
       who:'Лавина',
-      text:'«Кто последний до моря — тот чистит кучу с дичью! Но... ты правда думаешь, что камень опасен?»',
+      text:'«Ой... осколки унесло в море. Ты всё-таки прав, наставник, пойдём дальше?»',
       opts:[
-        { label:'Прислушаться к наставнику', clarity:1, storm:0, note:'Лавина сбавила шаг.' },
-        { label:'Пнуть находку о скалу', clarity:0, storm:1, note:'Осколки разлетелись по Архипелагу.' }
+        { label:'Принять урок', clarity:1, storm:0, note:'Глава пройдена. Нажми «Следующая глава →».' }
       ]
     }
   },
   {
     id:'grove', name:'Серое утро', folio:'Глава II · Потерянные краски', file:'grove.webp',
-    caption:'Утро встретило лагерь тишиной и серостью. Поговори с персонажами, чтобы понять, что делать дальше.',
+    order:['lavina','raven'],
     spots:[
       { id:'g1', x:28, y:48, r:24, note:'Иней на ветвях рощи хранит запах апельсинов.' },
       { id:'g2', x:56, y:75, r:24, note:'Тропинка к Медвежьей скале едва различима.' }
     ],
-    raven:{
-      who:'Белый Ворон',
-      text:'«Даже если мир потерял краски, мы можем найти их в своих сердцах. Что скажешь малому кругу?»',
-      opts:[
-        { label:'«Подарим краски близким»', clarity:2, storm:0, next:2, note:'Лавина придумала, как спасти праздник.' },
-        { label:'«Может, само пройдёт...»', clarity:0, storm:1, next:2, note:'Тревога ещё не отпустила.' }
-      ]
-    },
     lavina:{
       who:'Лавина',
       text:'«ААА! Почему всё такое серое?! Как мы будем праздновать Новый год?»',
       opts:[
-        { label:'Собрать тёплые воспоминания', clarity:1, storm:0, note:'В сердце затеплился первый свет.' }
+        { label:'Собрать тёплые воспоминания', clarity:1, storm:0, note:'В сердце затеплился свет. Осмотри следы у рощи.' }
+      ]
+    },
+    raven:{
+      who:'Белый Ворон',
+      text:'«Даже если мир потерял краски, мы можем найти их в своих сердцах. Сообщу малому кругу».',
+      opts:[
+        { label:'«Подарим краски близким»', clarity:2, storm:0, note:'Племя нашло опору. Переходи к северному утёсу.' },
+        { label:'«Может, само пройдёт...»', clarity:0, storm:1, note:'Тревога осталась, но путь открыт.' }
       ]
     }
   },
   {
     id:'north', name:'Северный утёс', folio:'Глава III · Дорога предков', file:'north.webp',
-    caption:'Северный ветер несёт отголоски легенд о Смотрителе Маяка и Медвежьем острове.',
+    order:['raven','lavina'],
     spots:[
       { id:'n1', x:32, y:46, r:23, note:'Клочки бурой шерсти с сединой у кромки тропы.' },
       { id:'n2', x:65, y:56, r:24, note:'Камень с тёплым отблеском от далёкого маяка.' }
@@ -417,21 +423,21 @@ const SCENES = [
       who:'Белый Ворон',
       text:'«Старый Смотритель когда-то провёл племя через неизвестность. Даже в бурю у нас есть ориентир».',
       opts:[
-        { label:'Сверить путь по звёздам', clarity:1, storm:0, next:3, note:'Нашли верный ориентир на севере.' },
-        { label:'Идти напролом к маяку', clarity:0, storm:1, next:3, note:'Ветер усилился у утёса.' }
+        { label:'Сверить путь по звёздам', clarity:1, storm:0, note:'Ориентир найден. Коснись меток на утёсе.' },
+        { label:'Идти напролом к маяку', clarity:0, storm:1, note:'Ветер усилился. Осмотри следы перед подъёмом.' }
       ]
     },
     lavina:{
       who:'Лавина',
       text:'«Смотри, как красиво снег ложится на камни! А маяк уже совсем рядом?»',
       opts:[
-        { label:'Да, за следующим поворотом', clarity:1, storm:0, note:'Лавина пошла увереннее.' }
+        { label:'Да, за следующим поворотом', clarity:1, storm:0, note:'Северный путь пройден.' }
       ]
     }
   },
   {
     id:'lighthouse', name:'Память берега', folio:'Глава IV · Маяк', file:'lighthouse.webp',
-    caption:'Старый маяк напоминает о тех, кто уже проходил сквозь бури и возвращался.',
+    order:['raven','lavina'],
     spots:[
       { id:'h1', x:25, y:73, r:24, note:'Тёмные ветви отбрасывают чёткий узор на снег.' },
       { id:'h2', x:69, y:46, r:24, note:'У порога маяка чувствуется спокойное дыхание предков.' }
@@ -440,43 +446,42 @@ const SCENES = [
       who:'Белый Ворон',
       text:'«Прошлое учит нас не совершать ошибок, но мы сами можем стать героями новых легенд».',
       opts:[
-        { label:'Помнить о настоящем', clarity:1, storm:0, next:4, note:'Выбрали путь памяти и бережности.' },
-        { label:'Спешить к обломкам', clarity:0, storm:1, next:4, note:'Ветер усилился у берега.' }
+        { label:'Помнить о настоящем', clarity:1, storm:0, note:'Память берега проявилась. Осмотри следы у башни.' }
       ]
     },
     lavina:{
       who:'Лавина',
-      text:'«Я больше не буду разбивать незнакомое. Пойдём к заливу?»',
+      text:'«Я больше не буду разбивать незнакомое. Пойдём к южному заливу?»',
       opts:[
-        { label:'Да, пойдём вместе', clarity:1, storm:0, next:4, note:'Лавина и Ворон идут плечом к плечу.' }
+        { label:'Да, пойдём вместе', clarity:1, storm:0, note:'Лавина и Ворон готовы идти дальше.' }
       ]
     }
   },
   {
     id:'south', name:'Южная отмель', folio:'Глава V · Прибой', file:'south.webp',
-    caption:'На юге волны тише, и в прибрежной траве снова слышится дыхание Океании.',
+    order:['lavina','raven'],
     spots:[
       { id:'so1', x:30, y:64, r:24, note:'Лента водорослей, полезная для целителей.' },
       { id:'so2', x:70, y:52, r:23, note:'Гладкая галька с тёплой янтарной прожилкой.' }
     ],
-    raven:{
-      who:'Белый Ворон',
-      text:'«Затерянный остров учит знать свои силы. Здесь мы уже не спешим — мы слышим берег».',
-      opts:[
-        { label:'Перевести дух у воды', clarity:1, storm:0, next:5, note:'Успокоили дыхание перед финалом.' }
-      ]
-    },
     lavina:{
       who:'Лавина',
-      text:'«Смотри, у корабля уже проступает цвет!»',
+      text:'«Смотри, у обломков уже проступает цвет — и дыхание моря стало мягче».',
       opts:[
-        { label:'Подойти к обломкам', clarity:1, storm:0, next:5, note:'Вышли к южному заливу.' }
+        { label:'Подойти ближе к воде', clarity:1, storm:0, note:'Осмотри следы на южной отмели.' }
+      ]
+    },
+    raven:{
+      who:'Белый Ворон',
+      text:'«Затерянный остров учит знать свои силы. Впереди — последний берег».',
+      opts:[
+        { label:'Идти к кораблю', clarity:1, storm:0, note:'Южная отмель пройдена.' }
       ]
     }
   },
   {
     id:'ship', name:'Обломки и свет', folio:'Глава VI · Возвращение', file:'shipwreck.webp',
-    caption:'Последние штрихи цвета возвращаются к дереву и воде.',
+    order:['raven','lavina'],
     spots:[
       { id:'s1', x:26, y:62, r:25, note:'Корпус корабля снова пахнет смолой и закатом.' },
       { id:'s2', x:64, y:38, r:24, note:'Волна принесла к берегу тёплый отблеск.' }
@@ -485,23 +490,24 @@ const SCENES = [
       who:'Белый Ворон',
       text:'«Видишь? Краски вернулись — и в лагере уже пахнет апельсинами».',
       opts:[
-        { label:'Открыть финал и пожелания', clarity:1, storm:0, ending:true, note:'История завершилась у моря.' }
+        { label:'Послушать слово Лавины', clarity:1, storm:0, note:'Собери последние следы у корабля.' }
       ]
     },
     lavina:{
       who:'Лавина',
-      text:'«С Новым годом, Морское племя! Хочу собрать пожелания для всех».',
+      text:'«С Новым годом, Морское племя! Пора открыть книгу пожеланий».',
       opts:[
-        { label:'Перейти к пожеланиям', clarity:1, storm:0, ending:true, note:'Лавина открыла книгу пожеланий.' }
+        { label:'Открыть финал и пожелания', clarity:1, storm:0, ending:true, note:'Путешествие завершено.' }
       ]
     }
   }
 ];
 
-const KEY = 'vozrashchenieAlmanac_v3';
+const KEY = 'vozrashchenieAlmanac_v4';
 let state = {
-  current:0, found:[], picked:{}, clarity:0, storm:0,
-  actor:null, wishIdx:0,
+  unlocked:0, current:0,
+  found:[], picked:{}, clarity:0, storm:0,
+  actor:null, epilogueDone:false, wishIdx:0,
   wishes:[WISHES_100[0]]
 };
 const $ = id => document.getElementById(id);
@@ -515,6 +521,21 @@ function load(){
 function save(){
   try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(_){}
 }
+
+function scenePhase(sc){
+  const [first, second] = sc.order;
+  const k1 = sc.id + ':' + first;
+  const k2 = sc.id + ':' + second;
+  const spotsDone = sc.spots.every(s => state.found.includes(s.id));
+
+  if(state.picked[k1] === undefined) return 'first';
+  if(!spotsDone) return 'spots';
+  if(state.picked[k2] === undefined) return 'second';
+  return 'done';
+}
+
+function isSceneComplete(sc){ return scenePhase(sc) === 'done'; }
+
 function chroma(){
   const totalSpots = SCENES.reduce((n,s)=>n+s.spots.length,0);
   const f = state.found.length / Math.max(1,totalSpots);
@@ -523,12 +544,12 @@ function chroma(){
 }
 function buildMask(scene){
   const g = [];
-  if(state.picked[scene.id + ':raven'] !== undefined || state.picked[scene.id + ':lavina'] !== undefined){
-    g.push('radial-gradient(circle at 50% 56%, #000 0%, rgba(0,0,0,.45) 40%, transparent 70%)');
+  if(Object.keys(state.picked).some(k => k.startsWith(scene.id + ':'))){
+    g.push('radial-gradient(circle at 50% 56%, #000 0%, rgba(0,0,0,.4) 38%, transparent 68%)');
   }
   scene.spots.forEach(sp => {
     if(state.found.includes(sp.id)){
-      g.push(`radial-gradient(circle at ${sp.x}% ${sp.y}%, #000 0%, rgba(0,0,0,.85) ${sp.r*.7}%, transparent ${sp.r*1.5}%)`);
+      g.push(`radial-gradient(circle at ${sp.x}% ${sp.y}%, #000 0%, rgba(0,0,0,.88) ${sp.r*.7}%, transparent ${sp.r*1.5}%)`);
     }
   });
   return g.length ? g.join(', ') : 'radial-gradient(circle at 0% 0%, transparent 0)';
@@ -536,8 +557,11 @@ function buildMask(scene){
 
 function render(){
   const sc = SCENES[state.current];
+  const phase = scenePhase(sc);
+  const [first, second] = sc.order;
   const ch = chroma();
   const pct = Math.round(ch * 100);
+  const isLast = state.current === SCENES.length - 1;
 
   document.documentElement.style.setProperty('--chroma', ch.toFixed(3));
   document.documentElement.style.setProperty('--storm', Math.min(1, state.storm / 4).toFixed(3));
@@ -545,31 +569,54 @@ function render(){
 
   $('bgGray').src = 'assets/' + sc.file;
   $('bgColor').src = 'assets/' + sc.file;
-  $('lavinaImg').style.transform = '';
   $('folio').textContent = sc.folio;
   $('meter').textContent = `Краски племени: ${pct}%`;
-  $('captionText').textContent = sc.caption;
   $('statsText').textContent = `Ясность: ${state.clarity} · Шторм: ${state.storm}`;
 
+  /* Лента глав: открыты пройденные и текущая */
   const strip = $('strip');
   strip.innerHTML = '';
   SCENES.forEach((item, i) => {
     const b = document.createElement('button');
+    const canGo = i <= state.unlocked;
     b.textContent = item.name;
-    b.className = i === state.current ? 'active' : '';
-    b.onclick = () => { state.current = i; state.actor = null; save(); render(); };
+    b.disabled = !canGo;
+    b.className = (i === state.current ? 'active ' : '') + (isSceneComplete(item) ? 'done' : '');
+    b.onclick = () => { if(!canGo) return; state.current = i; state.actor = null; save(); render(); };
     strip.appendChild(b);
   });
 
+  /* Состояние персонажей по хронологии */
+  const canTalkFirst = phase === 'first' || phase === 'done';
+  const canTalkSecond = phase === 'second' || phase === 'done';
+  const setActor = (who, canTalk, isNext) => {
+    const btn = $(who + 'Btn');
+    const hint = $(who + 'Hint');
+    const label = who === 'lavina' ? 'Лавина' : 'Белый Ворон';
+    const picked = state.picked[sc.id + ':' + who] !== undefined;
+    btn.disabled = !canTalk;
+    btn.classList.toggle('ready', isNext);
+    btn.classList.toggle('done', picked);
+    hint.textContent = isNext ? `${label} · поговорить` : picked ? `${label} · ✓` : `${label} · ждёт`;
+  };
+  setActor('lavina', sc.order[0] === 'lavina' ? canTalkFirst : canTalkSecond,
+    (phase === 'first' && first === 'lavina') || (phase === 'second' && second === 'lavina'));
+  setActor('raven', sc.order[0] === 'raven' ? canTalkFirst : canTalkSecond,
+    (phase === 'first' && first === 'raven') || (phase === 'second' && second === 'raven'));
+
+  /* Метки следов активны только на этапе 'spots' (или уже найденные для пересмотра) */
   const spotsEl = $('spots');
   spotsEl.innerHTML = '';
+  const nextSpot = sc.spots.find(s => !state.found.includes(s.id));
   sc.spots.forEach(sp => {
     const b = document.createElement('button');
     const done = state.found.includes(sp.id);
-    b.className = 'spot' + (done ? ' found' : '');
+    const active = phase === 'spots' || done;
+    b.className = 'spot' + (done ? ' found' : '') + (phase === 'spots' && nextSpot && nextSpot.id === sp.id ? ' next-step' : '');
+    b.disabled = !active;
     b.style.left = sp.x + '%';
     b.style.top = sp.y + '%';
-    b.title = done ? 'Оттенок вернулся' : 'Коснуться следа';
+    b.title = done ? sp.note : (phase === 'spots' ? 'Коснуться следа' : 'Сначала заверши диалог');
     b.onclick = () => {
       if(!state.found.includes(sp.id)) state.found.push(sp.id);
       $('captionText').textContent = sp.note;
@@ -578,6 +625,22 @@ function render(){
     spotsEl.appendChild(b);
   });
 
+  /* Подсказка шага */
+  const prompts = {
+    first: `Шаг 1/3: нажми на ${first === 'lavina' ? 'Лавину' : 'Белого Ворона'}, чтобы начать главу.`,
+    spots: `Шаг 2/3: коснись меток на берегу (${sc.spots.filter(s=>state.found.includes(s.id)).length}/${sc.spots.length}), чтобы проявить краски.`,
+    second: `Шаг 3/3: теперь нажми на ${second === 'lavina' ? 'Лавину' : 'Белого Ворона'}, чтобы подвести итог.`,
+    done: isLast ? 'Все главы пройдены — открой финал и пожелания.' : 'Глава завершена — нажми «Следующая глава →».'
+  };
+  if(!state.actor) $('captionText').textContent = prompts[phase];
+
+  /* Кнопки навигации */
+  $('revealBtn').disabled = state.found.length === 0 && !state.epilogueDone;
+  $('wishBtn').disabled = !state.epilogueDone;
+  $('nextChapterBtn').disabled = !isSceneComplete(sc) || isLast;
+  $('nextChapterBtn').textContent = isLast ? 'Последняя глава' : 'Следующая глава →';
+
+  /* Облачко диалога */
   const bubble = $('bubble');
   if(state.actor && sc[state.actor]){
     const dlg = sc[state.actor];
@@ -598,10 +661,15 @@ function render(){
           state.storm = Math.max(0, state.storm + (opt.storm || 0));
           state.picked[key] = idx;
         }
-        $('captionText').textContent = opt.note;
         state.actor = null;
-        if(opt.ending){ save(); render(); openWish(); return; }
-        if(typeof opt.next === 'number') state.current = opt.next;
+        if(isSceneComplete(sc) && state.current + 1 > state.unlocked){
+          state.unlocked = Math.min(SCENES.length - 1, state.current + 1);
+        }
+        if(opt.ending){
+          state.epilogueDone = true;
+          save(); render(); openWish(); return;
+        }
+        $('captionText').textContent = opt.note;
         save(); render();
       };
       optsEl.appendChild(b);
@@ -619,6 +687,7 @@ function renderWishModal(){
   $('wishList').innerHTML = state.wishes.map(w => `<li>${w}</li>`).join('');
 }
 function openWish(){
+  if(!state.epilogueDone) return;
   $('wishStatus').textContent = '';
   renderWishModal();
   $('wishModal').classList.add('open');
@@ -626,6 +695,9 @@ function openWish(){
 
 $('lavinaBtn').onclick = () => { state.actor = state.actor === 'lavina' ? null : 'lavina'; render(); };
 $('ravenBtn').onclick = () => { state.actor = state.actor === 'raven' ? null : 'raven'; render(); };
+$('nextChapterBtn').onclick = () => {
+  if(state.current < SCENES.length - 1){ state.current++; state.actor = null; save(); render(); }
+};
 $('revealBtn').onpointerdown = () => $('scene').classList.add('reveal');
 ['pointerup','pointerleave','pointercancel'].forEach(ev =>
   $('revealBtn').addEventListener(ev, () => $('scene').classList.remove('reveal'))
@@ -661,7 +733,7 @@ $('resetBtn').onclick = () => {
   if(!confirm('Начать историю заново?')) return;
   const kept = state.wishes;
   localStorage.removeItem(KEY);
-  state = {current:0,found:[],picked:{},clarity:0,storm:0,actor:null,wishIdx:0,wishes:kept};
+  state = {unlocked:0,current:0,found:[],picked:{},clarity:0,storm:0,actor:null,epilogueDone:false,wishIdx:0,wishes:kept};
   render();
 };
 
