@@ -370,15 +370,15 @@ const SCENES = [
       {
         id:'e1', x:36, y:44, r:22,
         byPath:{
-          light:'Перья чаек у кромки воды — первый тёплый отблеск бережного урока.',
+          light:'Перья чаек у кромки воды — прибой не тронут, первый тёплый отблеск.',
           storm:'Перья чаек на мокром песке — ветер уже раздувает первый вызов.'
         }
       },
       {
         id:'e2', x:66, y:62, r:24,
         byPath:{
-          light:'Жемчужина осталась целой — тихое напоминание, что не всякую тайну нужно вскрывать.',
-          storm:'Осколок странной жемчужины всё ещё мерцает — треснувший трофей моря.'
+          light:'Жемчужина осталась целой — ты послушала наставника и сохранила тайну моря.',
+          storm:'Осколки странной жемчужины на песке — ты разбила её, и волна уже уносит часть.'
         }
       }
     ],
@@ -386,18 +386,18 @@ const SCENES = [
       who:'Белый Ворон',
       text:'«Назови рецепт костоправа, Лавина. И помни: странную жемчужину лучше не трогать».',
       opts:[
-        { label:'«Две ветки и вьюнок» — Свет и память', path:'light', clarity:1, storm:0, note:'Линия «Свет и память»: Лавина слушает наставника.' },
-        { label:'«А вдруг это яйцо?» — Прибой и вызов', path:'storm', clarity:0, storm:2, note:'Линия «Прибой и вызов»: жемчужина раскололась.' }
+        { label:'Лавина: «Две ветки и вьюнок» (Свет и память)', path:'light', clarity:2, storm:0, note:'Ты сохранила жемчужину. Лавина готова ответить.' },
+        { label:'Лавина: «А вдруг яйцо? Разобьём!» (Прибой и вызов)', path:'storm', clarity:0, storm:2, note:'Жемчужина раскололась. Поговори с Лавиной.' }
       ]
     },
     lavina:{
       who:'Лавина',
       byPath:{
-        light:'«Я запомнила рецепт. Давай осмотрим побережье бережно, не спугнув прибой».',
-        storm:'«Осколки унесло в море... Зато я проверила, что скрывалось внутри!»'
+        light:'«Две ветки и вьюнок или водоросль! Не буду трогать жемчужину — пойдём осмотрим побережье».',
+        storm:'«Хрусть... ой, она правда раскололась! Ну и пусть, зато мы проверили, что внутри!»'
       },
       opts:[
-        { label:'Продолжить путь', clarity:1, storm:0, note:'Глава завершена. Переходи к «Серому утру».' }
+        { label:'Осмотреть следы на побережье', clarity:0, storm:0, note:'Коснись меток на побережье.' }
       ]
     }
   },
@@ -411,22 +411,22 @@ const SCENES = [
     lavina:{
       who:'Лавина',
       byPath:{
-        light:'«Утро серое, но я помню запах апельсинов. Попробуем вернуть краски по крупицам?»',
-        storm:'«ААА! Всё стало серым из-за моей дерзости! Но я не сдамся — найдём выход!»'
+        light:'«ААА! Почему всё такое серое?! Я же не разбивала жемчужину — за что нам это?»',
+        storm:'«ААА! Всё стало серым! Наверное, это из-за той жемчужины... но я не сдамся!»'
       },
       opts:[
-        { label:'Осмотреть рощу', clarity:1, storm:0, note:'Коснись меток среди белых крон.' }
+        { label:'Позвать Белого Ворона', clarity:1, storm:0, note:'Наставник подходит к роще.' }
       ]
     },
     raven:{
       who:'Белый Ворон',
       byPath:{
-        light:'«Так и бывает: тихий шаг лечит сильнее спешки. Сообщу малому кругу».',
-        storm:'«Даже в бурю у тебя есть огонь. Понесём этот вызов к северному утёсу».'
+        light:'«Краски ушли не в наказание. Подарим тепло малому кругу — и свет вернётся бережно».',
+        storm:'«Твоя дерзость разбудила бурю, но даже в шторме можно выковать новый праздник».'
       },
       opts:[
-        { label:'Удержать линию Света', path:'light', clarity:2, storm:0, note:'Выбрали спокойную память.' },
-        { label:'Принять линию Прибоя', path:'storm', clarity:0, storm:1, note:'Выбрали жёсткий ветер.' }
+        { label:'Удержать Свет и память', path:'light', clarity:2, storm:0, note:'Выбрали бережный возврат красок.' },
+        { label:'Принять Прибой и вызов', path:'storm', clarity:0, storm:1, note:'Выбрали путь сквозь бурю.' }
       ]
     }
   },
@@ -544,7 +544,7 @@ const SCENES = [
   }
 ];
 
-const KEY = 'vozrashchenieAlmanac_v6';
+const KEY = 'vozrashchenieAlmanac_v7';
 let state = {
   unlocked:0, current:0, path:'light',
   found:[], picked:{}, clarity:0, storm:0,
@@ -581,7 +581,7 @@ function chroma(){
   const totalSpots = SCENES.reduce((n,s)=>n+s.spots.length,0);
   const f = state.found.length / Math.max(1,totalSpots);
   const d = Object.keys(state.picked).length / (SCENES.length * 2);
-  const pathBonus = state.path === 'light' ? 0.05 : -0.05;
+  const pathBonus = state.path === 'light' ? 0.06 : -0.06;
   return Math.max(0, Math.min(1, f * 0.55 + d * 0.4 + pathBonus - Math.max(0, state.storm - 2) * 0.06));
 }
 function buildMask(scene){
@@ -643,149 +643,4 @@ function render(){
   };
   setActor('lavina', sc.order[0] === 'lavina' ? canTalkFirst : canTalkSecond,
     (phase === 'first' && first === 'lavina') || (phase === 'second' && second === 'lavina'));
-  setActor('raven', sc.order[0] === 'raven' ? canTalkFirst : canTalkSecond,
-    (phase === 'first' && first === 'raven') || (phase === 'second' && second === 'raven'));
-
-  const spotsEl = $('spots');
-  spotsEl.innerHTML = '';
-  const nextSpot = sc.spots.find(s => !state.found.includes(s.id));
-  sc.spots.forEach(sp => {
-    const b = document.createElement('button');
-    const done = state.found.includes(sp.id);
-    const active = phase === 'spots' || done;
-    const note = spotNote(sp);
-    b.className = 'spot' + (done ? ' found' : '') + (phase === 'spots' && nextSpot && nextSpot.id === sp.id ? ' next-step' : '');
-    b.disabled = !active;
-    b.style.left = sp.x + '%';
-    b.style.top = sp.y + '%';
-    b.title = done ? note : (phase === 'spots' ? 'Коснуться следа' : 'Сначала заверши диалог');
-    b.onclick = () => {
-      if(!state.found.includes(sp.id)) state.found.push(sp.id);
-      $('captionText').textContent = note;
-      save(); render();
-    };
-    spotsEl.appendChild(b);
-  });
-
-  const prompts = {
-    first: `Шаг 1/3: нажми на ${first === 'lavina' ? 'Лавину' : 'Белого Ворона'}, чтобы задать ход главы.`,
-    spots: `Шаг 2/3: коснись меток на побережье (${sc.spots.filter(s=>state.found.includes(s.id)).length}/${sc.spots.length}), чтобы проявить краски.`,
-    second: `Шаг 3/3: нажми на ${second === 'lavina' ? 'Лавину' : 'Белого Ворона'}, чтобы закрыть главу.`,
-    done: isLast ? 'Все главы пройдены — открой финал и пожелания.' : 'Глава завершена — нажми «Следующая глава →».'
-  };
-  if(!state.actor) $('captionText').textContent = prompts[phase];
-
-  $('revealBtn').disabled = state.found.length === 0 && !state.epilogueDone;
-  $('wishBtn').disabled = !state.epilogueDone;
-  $('nextChapterBtn').disabled = !isSceneComplete(sc) || isLast;
-  $('nextChapterBtn').textContent = isLast ? 'Последняя глава' : 'Следующая глава →';
-
-  const bubble = $('bubble');
-  if(state.actor && sc[state.actor]){
-    const dlg = sc[state.actor];
-    const key = sc.id + ':' + state.actor;
-    const lineText = dlg.byPath ? (dlg.byPath[state.path] || dlg.text) : dlg.text;
-    bubble.classList.add('open');
-    $('bubbleWho').textContent = dlg.who;
-    $('bubbleText').textContent = lineText;
-    const optsEl = $('bubbleOpts');
-    optsEl.innerHTML = '';
-    dlg.opts.forEach((opt, idx) => {
-      const b = document.createElement('button');
-      const isPicked = state.picked[key] === idx;
-      b.className = isPicked ? 'picked' : '';
-      b.textContent = opt.label + (isPicked ? ' ✓' : '');
-      b.onclick = () => {
-        if(opt.path) state.path = opt.path;
-        if(state.picked[key] === undefined){
-          state.clarity = Math.max(0, state.clarity + (opt.clarity || 0));
-          state.storm = Math.max(0, state.storm + (opt.storm || 0));
-          state.picked[key] = idx;
-        }
-        state.actor = null;
-        if(isSceneComplete(sc) && state.current + 1 > state.unlocked){
-          state.unlocked = Math.min(SCENES.length - 1, state.current + 1);
-        }
-        if(opt.ending){
-          state.epilogueDone = true;
-          save(); render(); openWish(); return;
-        }
-        $('captionText').textContent = opt.note;
-        save(); render();
-      };
-      optsEl.appendChild(b);
-    });
-  }else{
-    bubble.classList.remove('open');
-  }
-
-  save();
-}
-
-function renderWishModal(){
-  const isStorm = state.path === 'storm' && state.storm >= state.clarity;
-  $('wishArt').src = WISH_ART;
-  $('wishLineTag').textContent = isStorm ? 'Эпилог · Память о буре' : 'Эпилог · Светлый возврат';
-  $('wishHeading').textContent = isStorm ? 'Сквозь шторм — к новому году' : 'С Новым годом, Морское племя!';
-  $('wishEndingNote').textContent = isStorm
-    ? 'Вы прошли путь Прибоя и вызова: краски вернулись сквозь ветер, напоминая, что племя умеет держать удар.'
-    : 'Вы прошли путь Света и памяти: краски проявились бережно, а легенды предков стали частью вашего сегодня.';
-  $('wishQuote').textContent = WISHES_100[state.wishIdx % WISHES_100.length];
-  $('wishList').innerHTML = state.wishes.map(w => `<li>${w}</li>`).join('');
-}
-function openWish(){
-  if(!state.epilogueDone) return;
-  $('wishStatus').textContent = '';
-  renderWishModal();
-  $('wishModal').classList.add('open');
-}
-
-$('lavinaBtn').onclick = () => { state.actor = state.actor === 'lavina' ? null : 'lavina'; render(); };
-$('ravenBtn').onclick = () => { state.actor = state.actor === 'raven' ? null : 'raven'; render(); };
-$('nextChapterBtn').onclick = () => {
-  if(state.current < SCENES.length - 1){ state.current++; state.actor = null; save(); render(); }
-};
-$('revealBtn').onpointerdown = () => $('scene').classList.add('reveal');
-['pointerup','pointerleave','pointercancel'].forEach(ev =>
-  $('revealBtn').addEventListener(ev, () => $('scene').classList.remove('reveal'))
-);
-
-$('wishBtn').onclick = openWish;
-$('closeWishBtn').onclick = () => $('wishModal').classList.remove('open');
-$('wishModal').onclick = e => { if(e.target === $('wishModal')) $('wishModal').classList.remove('open'); };
-
-$('randomWishBtn').onclick = () => {
-  state.wishIdx = (state.wishIdx + 1 + Math.floor(Math.random() * (WISHES_100.length - 1))) % WISHES_100.length;
-  $('wishStatus').textContent = `Пожелание №${state.wishIdx + 1} из 100.`;
-  save(); renderWishModal();
-};
-$('saveWishBtn').onclick = () => {
-  const val = $('wishInput').value.trim();
-  if(!val) return;
-  state.wishes = [val, ...state.wishes].slice(0, 10);
-  $('wishInput').value = '';
-  $('wishStatus').textContent = 'Сохранено в этом браузере.';
-  save(); renderWishModal();
-};
-$('copyWishBtn').onclick = async () => {
-  const text = $('wishInput').value.trim() || WISHES_100[state.wishIdx % WISHES_100.length];
-  try{
-    await navigator.clipboard.writeText(text);
-    $('wishStatus').textContent = 'Скопировано — можно вставить в комментарий под блогом.';
-  }catch(_){
-    $('wishStatus').textContent = 'Скопируй текст вручную из поля выше.';
-  }
-};
-$('resetBtn').onclick = () => {
-  if(!confirm('Начать историю заново?')) return;
-  const kept = state.wishes;
-  localStorage.removeItem(KEY);
-  state = {unlocked:0,current:0,path:'light',found:[],picked:{},clarity:0,storm:0,actor:null,epilogueDone:false,wishIdx:0,wishes:kept};
-  render();
-};
-
-load();
-render();
-</script>
-</body>
-</html>
+  setActor('raven', sc.order[0] === 'raven' ?
