@@ -3,353 +3,476 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#172b3b">
-<title>Следы и голоса — Морское племя</title>
+<meta name="theme-color" content="#f7f3eb">
+<title>Следы и голоса — Альманах Морского племени</title>
 <style>
-:root{--ink:#203747;--panel:#eaf1f3;--gold:#e8c77d;--loc-color:0}
+:root{
+  --bg:#f7f3eb;
+  --ink:#172936;
+  --soft:#5b717f;
+  --rule:rgba(23,41,54,.16);
+  --sea:#2c5e72;
+  --amber:#c68b3b;
+  --storm:0;
+  --mask-layers:radial-gradient(circle at 0% 0%, transparent 0);
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#46677c,#142637 75%);color:#f5f8fa;font-family:Georgia,'Times New Roman',serif;min-height:100vh}
-button{font:inherit;cursor:pointer;border:1px solid #b7d1df;background:#31566d;color:#f6fbff;border-radius:11px;padding:10px 13px;transition:.16s}
-button:hover{background:#426f89;transform:translateY(-1px)}
-button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.top{max-width:1320px;margin:auto;padding:17px 20px 10px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.brand h1{margin:0;font-size:clamp(22px,3vw,36px);color:#e9f5fc;text-shadow:0 3px 14px #061521}
-.brand p{margin:4px 0 0;color:#c5dbe7;font-size:14px}
-.top-actions{display:flex;gap:8px;flex-wrap:wrap}
-.shell{max-width:1320px;margin:auto;padding:10px 20px 28px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
-.game,.panel{background:var(--panel);color:var(--ink);border:1px solid #b8cfda;border-radius:17px;overflow:hidden;box-shadow:0 14px 36px #071a2a66}
-.scene{position:relative;height:min(62vw,620px);min-height:410px;background:#9fb6c6;overflow:hidden}
-.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(calc(1 - var(--loc-color)));transition:filter .9s ease}
-.scene-label{position:absolute;z-index:4;top:14px;left:14px;padding:8px 13px;border-radius:12px;background:#102638cc;color:#fff;border:1px solid #d5e8f070;font-size:18px;backdrop-filter:blur(6px)}
-.cat{position:absolute;z-index:3;bottom:6%;height:clamp(95px,19%,168px);width:auto;max-width:20%;object-fit:contain;filter:drop-shadow(0 5px 8px #10263899);pointer-events:none}
-.lavina{left:8%}
-.raven{right:6%;height:clamp(88px,17%,150px)}
-.spot{position:absolute;z-index:5;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:999px;padding:0;border:2px solid #fff;background:#102638b8;color:#fff;font-size:14px;display:grid;place-items:center;box-shadow:0 0 0 5px #9ff4ff44;animation:pulse 1.8s ease-in-out infinite}
-.spot.found{background:#2b7a68;border-color:#d8fff4;box-shadow:none;animation:none}
-.spot:hover{transform:scale(1.12)}
-@keyframes pulse{50%{box-shadow:0 0 0 11px #9ff4ff22}}
-.below{padding:14px 16px 16px}
-.story{background:#f8fbfc;border:1px solid #d1e0e6;border-radius:12px;padding:12px 14px;line-height:1.58;min-height:70px}
-.choices{display:flex;flex-direction:column;gap:8px;margin-top:11px}
-.choice{text-align:left;background:#dce9ef;color:#203747;border-color:#b3cad5}
-.choice:hover{background:#c6dce6}
-.choice.picked{border-color:#2b7a68;background:#e3f3ee}
-.side{padding:16px}
-.side h2{margin:0 0 8px;font-size:19px}
-.bar{height:11px;background:#d1e0e7;border-radius:999px;overflow:hidden;margin:8px 0 10px}
-.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#82c7e4,#e8c77d);transition:width .4s}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 14px}
-.stat{background:#f7fafb;border:1px solid #d3e1e6;border-radius:10px;padding:9px 10px}
-.stat b{display:block;font-size:18px}
-.stat span{font-size:12px;color:#5d7280}
-.divider{height:1px;background:#d1dfe5;margin:14px 0}
-.muted{color:#5d7280;font-size:13px;line-height:1.5}
-.loc-list{display:grid;grid-template-columns:1fr;gap:6px}
-.loc-btn{display:flex;justify-content:space-between;align-items:center;text-align:left;background:#dce9ef;color:#203747;padding:8px 11px;font-size:14px}
-.loc-btn.active{outline:2px solid var(--gold);background:#cde2ec}
-.badge{font-size:12px;padding:2px 7px;border-radius:999px;background:#ffffffaa}
-.modal{position:fixed;inset:0;z-index:20;background:#061725b9;display:none;align-items:center;justify-content:center;padding:18px}
-.modal.open{display:flex}
-.dialog{width:min(540px,100%);background:#edf4f6;color:#233b4a;border-radius:18px;padding:20px;border:1px solid #d4e4eb}
-.dialog h2{margin:0 0 10px}
-.dialog p{line-height:1.6;white-space:pre-line}
-.foot{display:flex;justify-content:flex-end;margin-top:14px}
-@media(max-width:920px){.shell{grid-template-columns:1fr}}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Palatino Linotype',Palatino,Georgia,'Times New Roman',serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+button{
+  font:inherit;
+  cursor:pointer;
+  background:transparent;
+  color:var(--ink);
+  border:1px solid var(--rule);
+  border-radius:2px;
+  padding:7px 13px;
+  transition:background .18s ease,border-color .18s ease,color .18s ease;
+}
+button:hover{border-color:var(--sea);color:var(--sea);background:rgba(44,94,114,.05)}
+button:disabled{opacity:.38;cursor:not-allowed}
+
+.page{max-width:1280px;margin:0 auto;padding:22px 24px 48px}
+
+/* Верхняя полоса альманаха */
+.masthead{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:baseline;
+  gap:20px;
+  padding-bottom:14px;
+  border-bottom:1px solid var(--ink);
+}
+.issue{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.title{margin:0;font-size:clamp(24px,3.2vw,38px);font-weight:400;letter-spacing:.01em}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+/* Лента берегов */
+.strip{
+  display:flex;
+  gap:24px;
+  overflow-x:auto;
+  padding:11px 0;
+  border-bottom:1px solid var(--rule);
+  scrollbar-width:thin;
+}
+.strip-btn{
+  border:none;padding:2px 0 4px;border-radius:0;
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+  color:var(--soft);font-size:14px;position:relative;
+}
+.strip-btn:hover{background:none;color:var(--ink)}
+.strip-btn.active{color:var(--ink);font-weight:600}
+.strip-btn.active::after{
+  content:"";position:absolute;left:0;right:0;bottom:-12px;height:2px;background:var(--amber);
+}
+.pip{font-size:11px;letter-spacing:.04em;color:var(--sea)}
+
+/* Основная сетка: сцена + поля */
+.spread{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 268px;
+  gap:36px;
+  margin-top:24px;
+  align-items:start;
+}
+
+.canvas-frame{position:relative}
+.stage{
+  position:relative;
+  aspect-ratio:16/10;
+  min-height:400px;
+  overflow:hidden;
+  background:#d8dfd9;
+  border-top:1px solid var(--rule);
+  border-bottom:1px solid var(--rule);
+}
+.layer-gray,.layer-color{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+}
+.layer-gray{filter:grayscale(1) contrast(calc(1 + var(--storm) * .12))}
+.layer-color{
+  -webkit-mask-image:var(--mask-layers);
+  mask-image:var(--mask-layers);
+  transition:mask-image .55s ease,-webkit-mask-image .55s ease;
+}
+.stage.compare .layer-color{-webkit-mask-image:none;mask-image:none}
+.veil{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 45%,transparent 42%,rgba(23,41,54,calc(.08 + var(--storm) * .32)) 100%);
+}
+
+.folio-tag{
+  position:absolute;top:14px;left:14px;z-index:4;
+  background:rgba(247,243,235,.9);color:var(--ink);
+  padding:4px 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  border-left:2px solid var(--amber);
+}
+.compare-btn{
+  position:absolute;top:14px;right:14px;z-index:4;
+  background:rgba(247,243,235,.9);font-size:12px;padding:5px 10px;
+}
+
+.sprite{
+  position:absolute;bottom:3%;z-index:3;pointer-events:none;
+  height:clamp(92px,21%,172px);width:auto;object-fit:contain;
+  filter:drop-shadow(0 8px 12px rgba(23,41,54,.28));
+}
+.lavina{left:4%}
+.raven{right:4%;height:clamp(84px,19%,156px)}
+
+.hotspot{
+  position:absolute;z-index:5;width:30px;height:30px;margin:-15px 0 0 -15px;
+  border-radius:50%;padding:0;
+  background:rgba(247,243,235,.85);
+  border:1.5px solid var(--sea);
+  box-shadow:0 0 0 4px rgba(247,243,235,.45);
+}
+.hotspot.secret{border-color:var(--amber);box-shadow:0 0 0 5px rgba(198,139,59,.28)}
+.hotspot.found{
+  background:var(--amber);border-color:var(--bg);
+  width:14px;height:14px;margin:-7px 0 0 -7px;box-shadow:none;
+}
+.hotspot:hover{transform:scale(1.18)}
+
+/* Нижняя колонка текста под иллюстрацией */
+.caption{padding:18px 2px 0;display:grid;gap:10px}
+.kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sea)}
+.prose{margin:0;font-size:18px;line-height:1.65;max-width:68ch}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.choice.picked{border-color:var(--amber);background:rgba(198,139,59,.14)}
+
+/* Поля альманаха */
+.margin{border-left:1px solid var(--rule);padding-left:22px;display:grid;gap:22px}
+.margin h2{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);font-weight:600}
+.rule-bar{height:2px;background:var(--rule);margin-top:8px;position:relative}
+.rule-bar i{position:absolute;left:0;top:0;height:100%;width:0;background:var(--sea);transition:width .45s ease}
+.metrics{display:flex;justify-content:space-between;font-size:14px;margin-top:8px}
+.metrics strong{color:var(--ink)}
+.notes{margin:0;padding-left:16px;font-size:13px;color:var(--soft);display:grid;gap:6px}
+
+.modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:20px;background:rgba(23,41,54,.55)}
+.modal.open{display:grid}
+.sheet{max-width:500px;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--ink);padding:26px}
+.sheet h2{margin:0 0 10px;font-weight:400;font-size:24px}
+.sheet p{margin:0 0 20px;white-space:pre-line;line-height:1.65}
+
+@media(max-width:960px){
+  .masthead{grid-template-columns:1fr}
+  .toolbar{justify-content:flex-start}
+  .spread{grid-template-columns:1fr;gap:24px}
+  .margin{border-left:none;border-top:1px solid var(--rule);padding-left:0;padding-top:20px}
+}
+@media(max-width:600px){
+  .page{padding:14px 14px 36px}
+  .stage{aspect-ratio:4/5;min-height:350px}
+  .prose{font-size:16px}
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <h1>Следы и голоса</h1>
-    <p>Мини-квест с диалогами и поиском деталей · Морское племя</p>
+<div class="page">
+  <header class="masthead">
+    <div class="issue">Морское племя · Выпуск I</div>
+    <h1 class="title">Следы и голоса</h1>
+    <div class="toolbar">
+      <button id="talkBtn">Диалог</button>
+      <button id="nextBtn">Дальше →</button>
+      <button id="epilogueBtn">Эпилог</button>
+      <button id="resetBtn">Сброс</button>
+    </div>
+  </header>
+
+  <nav class="strip" id="strip" aria-label="Локации"></nav>
+
+  <div class="spread">
+    <main class="canvas-frame">
+      <div class="stage" id="stage">
+        <img class="layer-gray" id="imgGray" alt="">
+        <img class="layer-color" id="imgColor" alt="">
+        <div class="veil"></div>
+        <div class="folio-tag" id="folioTag"></div>
+        <button class="compare-btn" id="compareBtn" type="button">До / После</button>
+        <img class="sprite lavina" src="assets/lavina.webp" alt="Лавина">
+        <img class="sprite raven" src="assets/white-raven.webp" alt="Белый Ворон">
+        <div id="spots"></div>
+      </div>
+
+      <section class="caption">
+        <div class="kicker" id="kicker">Хроника</div>
+        <p class="prose" id="prose"></p>
+        <div class="choices" id="choices"></div>
+      </section>
+    </main>
+
+    <aside class="margin">
+      <section>
+        <h2>Проявка цвета</h2>
+        <div id="progressText">0 из 10</div>
+        <div class="rule-bar"><i id="progressBar"></i></div>
+        <div class="metrics">
+          <span>Ясность: <strong id="clarityVal">0</strong></span>
+          <span>Шторм: <strong id="stormVal">0</strong></span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Заметки на полях</h2>
+        <ul class="notes" id="notesList"></ul>
+      </section>
+    </aside>
   </div>
-  <div class="top-actions">
-    <button id="dialogueBtn">Диалог с Вороном</button>
-    <button id="hintBtn">Подсказка</button>
-    <button id="resetBtn">Сбросить прогресс</button>
-  </div>
-</header>
+</div>
 
-<main class="shell">
-  <section class="game">
-    <div class="scene" id="scene">
-      <img class="bg" id="bg" alt="Локация">
-      <div class="scene-label" id="sceneLabel"></div>
-      <img class="cat lavina" src="assets/lavina.webp" alt="Лавина">
-      <img class="cat raven" src="assets/white-raven.webp" alt="Белый Ворон">
-      <div id="spotsLayer"></div>
-    </div>
-    <div class="below">
-      <div class="story" id="story" aria-live="polite"></div>
-      <div class="choices" id="choices"></div>
-    </div>
-  </section>
-
-  <aside class="panel side">
-    <h2>Прогресс архипелага</h2>
-    <div id="totalText">0 из 12 следов</div>
-    <div class="bar"><span id="totalBar"></span></div>
-
-    <div class="stats">
-      <div class="stat"><b id="clarityVal">0</b><span>Ясность (выборы)</span></div>
-      <div class="stat"><b id="doneLocsVal">0 / 5</b><span>Локаций изучено</span></div>
-    </div>
-
-    <div class="divider"></div>
-    <h2>Локации</h2>
-    <div class="loc-list" id="locList"></div>
-    <p class="muted" style="margin-top:12px">Нажимай на светящиеся метки на фоне, чтобы собрать следы, и выбирай реплики — ответы влияют на подсказки.</p>
-  </aside>
-</main>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true">
-  <div class="dialog">
+<div class="modal" id="modal">
+  <div class="sheet">
     <h2 id="modalTitle"></h2>
-    <p id="modalBody"></p>
-    <div class="foot"><button id="modalClose">Закрыть</button></div>
+    <p id="modalText"></p>
+    <div style="text-align:right"><button id="modalClose">Закрыть</button></div>
   </div>
 </div>
 
 <script>
-const LOCATIONS = [
+const PLACES = [
   {
-    id: 'east',
-    name: 'Восточное побережье',
-    file: 'east.webp',
-    intro: 'Прибой выносит на берег обрывки красок. Белый Ворон прислушивается к шуму волн.',
-    hint: 'Проверь линию пены и камни в нижней части кадра.',
-    spots: [
-      { id: 'e1', x: 34, y: 42, label: '1', text: 'Спиральная ракушка с тёплым перламутровым отблеском.' },
-      { id: 'e2', x: 67, y: 58, label: '2', text: 'Мокрый камень, на котором задержалась капля бирюзы.' }
+    id:'east', name:'Восточный берег', folio:'Лист I · Прилив', file:'east.webp',
+    line:'Прибой трогает камень за камнем; первый тёплый отблеск ещё держится у кромки.',
+    stormLine:'Ветер рвёт пену, но в узоре раковин всё ещё читается дорога.',
+    spots:[
+      { id:'e1', x:34, y:43, r:20, note:'Ракушка вернула берегу оттенок утренней воды.' },
+      { id:'e2', x:68, y:60, r:24, note:'Вокруг валуна проступила бирюза.' }
     ],
-    dialog: [
-      { q: '«С чего начнём, Лавина — с воды или с камней?»', opts: [
-        { label: 'Сначала осмотрим кромку прибоя', clarity: 1, reply: 'Ворон кивает: «Внимательность экономит силы. Я отмечу, где волна слабее».' },
-        { label: 'Пойдём наугад вдоль берега', clarity: 0, reply: '«Можно и так, но ветер легко скроет мелкие знаки».' }
-      ]}
-    ]
+    dialog:{
+      q:'«Не спеши, Лавина. С чего начнём возвращать свет?»',
+      opts:[
+        { label:'Прислушаться к прибою', clarity:1, storm:0, next:1, note:'Выбрали ритм прилива.' },
+        { label:'Пойти к маяку сквозь дымку', clarity:0, storm:2, next:3, note:'Рискнули пройти через дымку.' }
+      ]
+    }
   },
   {
-    id: 'grove',
-    name: 'Апельсиновая роща',
-    file: 'grove.webp',
-    intro: 'Снег приглушил звуки, но в воздухе всё ещё держится слабый цитрусовый след.',
-    hint: 'Смотри на развилки ветвей и тропу между сугробами.',
-    spots: [
-      { id: 'g1', x: 26, y: 48, label: '1', text: 'Иней на коре хранит золотистый отсвет.' },
-      { id: 'g2', x: 54, y: 76, label: '2', text: 'Узкая тропинка ведёт к тёплому корню.' },
-      { id: 'g3', x: 74, y: 44, label: '3', text: 'Тонкая ветка будто указывает в сторону маяка.' }
+    id:'grove', name:'Апельсиновая роща', folio:'Лист II · Иней', file:'grove.webp',
+    line:'Среди белых крон прячется запах спелых плодов; каждое касание будит янтарь.',
+    stormLine:'Метель кружит у ветвей, но скрытый след открывается внимательным.',
+    spots:[
+      { id:'g1', x:26, y:48, r:22, note:'Ветвь в инее проявила золотой контур.' },
+      { id:'g2', x:54, y:76, r:23, note:'Тропинка между корнями окрасилась в песок.' },
+      { id:'g3', x:74, y:44, r:25, secret:true, needClarity:1, note:'Скрытый знак: Ворон подсказал память рощи.' }
     ],
-    dialog: [
-      { q: '«Чувствуешь запах? В роще кто-то оставил знак»', opts: [
-        { label: 'Спросить Ворона о старых приметах рощи', clarity: 1, reply: '«Ветви с инеем всегда указывают на самый заметный след в глубине кадра».' },
-        { label: 'Не тратить время на разговор', clarity: 0, reply: '«Хорошо, но если зайдёшь в тупик — зови».' }
-      ]}
-    ]
+    dialog:{
+      q:'«Ветви откликаются на голос. Попросим рощу о подсказке?»',
+      opts:[
+        { label:'Спросить тихо, без спешки', clarity:2, storm:0, next:2, note:'Роща открыла скрытый узор.' },
+        { label:'Стряхнуть снег лапой', clarity:0, storm:1, next:2, note:'Подняли снежный вихрь.' }
+      ]
+    }
   },
   {
-    id: 'lagoon',
-    name: 'Лагуна',
-    file: 'lagoon.webp',
-    intro: 'Тёмные утёсы отражаются в тихой воде. Здесь легко пропустить мелкую деталь.',
-    hint: 'Сверься с тёмными выступами скал у берега.',
-    spots: [
-      { id: 'l1', x: 22, y: 66, label: '1', text: 'Гладкий валун с сиреневой прожилкой.' },
-      { id: 'l2', x: 53, y: 51, label: '2', text: 'Лёгкая рябь вокруг одинокого камня.' },
-      { id: 'l3', x: 79, y: 68, label: '3', text: 'Пучок морской травы, не тронутый льдом.' }
+    id:'lagoon', name:'Лагуна', folio:'Лист III · Отражения', file:'lagoon.webp',
+    line:'Тёмные утёсы смотрятся в воду. Цвет возвращается кругами, как от брошенной ветки.',
+    stormLine:'Рябь ломает отражения — нужно дождаться паузы между порывами.',
+    spots:[
+      { id:'l1', x:22, y:66, r:22, note:'Утёс обрёл глубокий сливовый тон.' },
+      { id:'l2', x:54, y:52, r:24, note:'Вода вокруг камня посветлела лазурью.' }
     ],
-    dialog: [
-      { q: '«Вода здесь обманчиво спокойная. Как проверим берег?»', opts: [
-        { label: 'Сверим отражения в лагуне', clarity: 1, reply: '«Верно: там, где отражение ломается, часто прячется след».' },
-        { label: 'Постучим по скалам', clarity: 0, reply: '«Эхо только распугает чаек».' }
-      ]}
-    ]
+    dialog:{
+      q:'«В воде мелькает тень. Поверим отражению?»',
+      opts:[
+        { label:'Подождать, пока рябь уляжется', clarity:1, storm:-1, next:4, note:'Усмирили волнение в лагуне.' },
+        { label:'Проверить глубину камнем', clarity:0, storm:1, next:3, note:'Встревожили гладь.' }
+      ]
+    }
   },
   {
-    id: 'lighthouse',
-    name: 'Заброшенный маяк',
-    file: 'lighthouse.webp',
-    intro: 'Старая башня возвышается над сугробами. Вход тёмный, но у подножия есть знаки.',
-    hint: 'Осмотри порог и тёмные ветви на переднем плане.',
-    spots: [
-      { id: 'h1', x: 24, y: 74, label: '1', text: 'Тёмная ветвь отбрасывает чёткий узор на снег.' },
-      { id: 'h2', x: 70, y: 44, label: '2', text: 'Порог маяка хранит след прежнего смотрителя.' }
+    id:'lighthouse', name:'Маяк', folio:'Лист IV · Порог', file:'lighthouse.webp',
+    line:'Каменная башня ждёт искры, чтобы снова стать ориентиром.',
+    stormLine:'Шторм гудит у порога, но в бурю заметнее старая лента.',
+    spots:[
+      { id:'h1', x:24, y:74, r:23, note:'Ветви на переднем плане обрели тёплую тень.' },
+      { id:'h2', x:70, y:44, r:24, secret:true, needStorm:1, note:'Штормовой отклик: у башни нашлась лента.' }
     ],
-    dialog: [
-      { q: '«Маяк молчит, но он всё ещё ориентир»', opts: [
-        { label: 'Вспомнить, куда вёл свет раньше', clarity: 1, reply: '«К бухте и обломкам — там всегда остаётся последний отклик».' },
-        { label: 'Подождать у входа', clarity: 0, reply: '«Снег не растает сам по себе».' }
-      ]}
-    ]
+    dialog:{
+      q:'«Маяк хранит чужие обещания. Какое дадим мы?»',
+      opts:[
+        { label:'«Беречь архипелаг вместе»', clarity:2, storm:0, next:4, note:'Дали клятву бережного пути.' },
+        { label:'«Любой ценой дойти до конца»', clarity:0, storm:2, next:4, note:'Выбрали жёсткий тон.' }
+      ]
+    }
   },
   {
-    id: 'ship',
-    name: 'Погибший корабль',
-    file: 'shipwreck.webp',
-    intro: 'Корпус корабля вмёрз в берег. Последние следы спрятаны среди досок и пены.',
-    hint: 'Ищи у носа корабля и среди мелких камней.',
-    spots: [
-      { id: 's1', x: 25, y: 62, label: '1', text: 'Резной борт с еле заметным фиолетовым бликом.' },
-      { id: 's2', x: 64, y: 36, label: '2', text: 'Плоский камень посреди отмели.' }
+    id:'ship', name:'Корабль', folio:'Лист V · Отклик', file:'shipwreck.webp',
+    line:'Обломки помнят дальние плавания — последние штрихи собирают картину.',
+    stormLine:'Лёд поскрипывает вокруг борта, но финал уже рядом.',
+    spots:[
+      { id:'s1', x:25, y:62, r:24, note:'Дерево корпуса снова пахнет смолой и закатом.' },
+      { id:'s2', x:64, y:36, r:22, note:'Отмель ответила мягким сиянием.' }
     ],
-    dialog: [
-      { q: '«Мы почти собрали картину. Что скажешь племени?»', opts: [
-        { label: 'Что краски возвращаются шаг за шагом', clarity: 1, reply: '«Лучшие истории рождаются из терпения. С Новым годом, Морское племя!»' },
-        { label: 'Что всё было слишком просто', clarity: 0, reply: '«Улыбка Ворона выдаёт, что он не согласен».' }
-      ]}
-    ]
+    dialog:{
+      q:'«Берега почти проснулись. Откроем эпилог?»',
+      opts:[
+        { label:'Завершить главу', clarity:0, storm:0, ending:true, note:'Завершили путешествие.' }
+      ]
+    }
   }
 ];
 
-const STORAGE_KEY = 'sledyIGolosaSave_v1';
+const KEY = 'sledyAlmanac_v1';
 let state = {
-  current: 0,
-  found: [],
-  picked: {},
-  clarity: 0,
-  dialogOpen: false
+  current:0, found:[], picked:{}, clarity:0, storm:0, dialog:false,
+  notes:['Вы ступили на восточный берег.']
 };
-
 const $ = id => document.getElementById(id);
 
-function loadState() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (raw) state = { ...state, ...raw };
-  } catch (_) {}
+function load(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if(raw) state = {...state, ...raw};
+  }catch(_){}
 }
-
-function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(_){}
 }
-
-function locRatio(loc) {
-  const total = loc.spots.length;
-  const got = loc.spots.filter(s => state.found.includes(s.id)).length;
-  return total ? got / total : 0;
+function visibleSpots(p){
+  return p.spots.filter(s =>
+    (!s.needClarity || state.clarity >= s.needClarity) &&
+    (!s.needStorm || state.storm >= s.needStorm)
+  );
 }
-
-function render() {
-  const loc = LOCATIONS[state.current];
-  const ratio = locRatio(loc);
-  $('bg').src = 'assets/' + loc.file;
-  $('sceneLabel').textContent = loc.name;
-  $('scene').style.setProperty('--loc-color', ratio);
-
-  const spotsLayer = $('spotsLayer');
-  spotsLayer.innerHTML = '';
-  loc.spots.forEach(spot => {
-    const btn = document.createElement('button');
-    const isFound = state.found.includes(spot.id);
-    btn.className = 'spot' + (isFound ? ' found' : '');
-    btn.style.left = spot.x + '%';
-    btn.style.top = spot.y + '%';
-    btn.textContent = isFound ? '✓' : spot.label;
-    btn.title = isFound ? 'След уже найден' : 'Осмотреть след';
-    btn.onclick = () => inspectSpot(loc, spot);
-    spotsLayer.appendChild(btn);
-  });
-
-  if (!state.dialogOpen) {
-    const got = loc.spots.filter(s => state.found.includes(s.id)).length;
-    $('story').textContent = `${loc.intro} Найдено следов в локации: ${got} из ${loc.spots.length}.`;
-    $('choices').innerHTML = '';
-  } else {
-    renderDialog(loc);
+function buildMask(p){
+  const g = [];
+  if(state.picked[p.id] !== undefined){
+    g.push('radial-gradient(circle at 50% 55%, #000 0%, rgba(0,0,0,.45) 38%, transparent 66%)');
   }
-
-  const allSpots = LOCATIONS.flatMap(l => l.spots);
-  const totalGot = allSpots.filter(s => state.found.includes(s.id)).length;
-  $('totalText').textContent = `${totalGot} из ${allSpots.length} следов`;
-  $('totalBar').style.width = (totalGot / allSpots.length * 100) + '%';
-  $('clarityVal').textContent = state.clarity;
-
-  const doneLocs = LOCATIONS.filter(l => locRatio(l) === 1).length;
-  $('doneLocsVal').textContent = `${doneLocs} / ${LOCATIONS.length}`;
-
-  const locList = $('locList');
-  locList.innerHTML = '';
-  LOCATIONS.forEach((item, idx) => {
-    const got = item.spots.filter(s => state.found.includes(s.id)).length;
-    const btn = document.createElement('button');
-    btn.className = 'loc-btn' + (idx === state.current ? ' active' : '');
-    btn.innerHTML = `<span>${item.name}</span><span class="badge">${got}/${item.spots.length}</span>`;
-    btn.onclick = () => {
-      state.current = idx;
-      state.dialogOpen = false;
-      saveState();
-      render();
-    };
-    locList.appendChild(btn);
+  visibleSpots(p).forEach(s => {
+    if(state.found.includes(s.id)){
+      g.push(`radial-gradient(circle at ${s.x}% ${s.y}%, #000 0%, rgba(0,0,0,.85) ${s.r*.65}%, transparent ${s.r*1.45}%)`);
+    }
   });
-
-  saveState();
+  return g.length ? g.join(', ') : 'radial-gradient(circle at 0% 0%, transparent 0)';
 }
 
-function inspectSpot(loc, spot) {
-  state.dialogOpen = false;
-  if (!state.found.includes(spot.id)) {
-    state.found.push(spot.id);
-    $('story').textContent = `Новый след: ${spot.text}`;
-  } else {
-    $('story').textContent = `Уже изучено: ${spot.text}`;
-  }
-  $('choices').innerHTML = '';
-  render();
-  $('story').textContent = (state.found.includes(spot.id) ? spot.text : loc.intro);
-}
+function render(){
+  const p = PLACES[state.current];
+  $('imgGray').src = 'assets/' + p.file;
+  $('imgColor').src = 'assets/' + p.file;
+  $('stage').style.setProperty('--storm', Math.min(1, state.storm/5));
+  $('stage').style.setProperty('--mask-layers', buildMask(p));
+  $('folioTag').textContent = p.folio;
 
-function renderDialog(loc) {
-  const d = loc.dialog[0];
-  $('story').textContent = `Белый Ворон: ${d.q}`;
-  const box = $('choices');
-  box.innerHTML = '';
-  d.opts.forEach((opt, i) => {
-    const btn = document.createElement('button');
-    const picked = state.picked[loc.id] === i;
-    btn.className = 'choice' + (picked ? ' picked' : '');
-    btn.textContent = opt.label + (picked ? ' ✓' : '');
-    btn.onclick = () => {
-      if (state.picked[loc.id] === undefined) {
-        state.clarity += opt.clarity;
-        state.picked[loc.id] = i;
+  const spots = $('spots');
+  spots.innerHTML = '';
+  visibleSpots(p).forEach(s => {
+    const b = document.createElement('button');
+    const done = state.found.includes(s.id);
+    b.className = 'hotspot' + (s.secret?' secret':'') + (done?' found':'');
+    b.style.left = s.x + '%';
+    b.style.top = s.y + '%';
+    b.title = done ? 'Оттенок вернулся' : 'Коснуться пятна';
+    b.onclick = () => {
+      if(!state.found.includes(s.id)){
+        state.found.push(s.id);
+        state.notes = [s.note, ...state.notes].slice(0,5);
       }
-      saveState();
-      openModal('Белый Ворон', opt.reply);
-      $('clarityVal').textContent = state.clarity;
+      state.dialog = false;
+      save(); render();
+      $('kicker').textContent = p.name;
+      $('prose').textContent = s.note;
     };
-    box.appendChild(btn);
+    spots.appendChild(b);
   });
+
+  const choices = $('choices');
+  choices.innerHTML = '';
+  if(state.dialog){
+    $('kicker').textContent = 'Белый Ворон';
+    $('prose').textContent = p.dialog.q;
+    p.dialog.opts.forEach((opt, i) => {
+      const b = document.createElement('button');
+      const picked = state.picked[p.id] === i;
+      b.className = 'choice' + (picked?' picked':'');
+      b.textContent = opt.label + (picked?' ✓':'');
+      b.onclick = () => {
+        if(state.picked[p.id] === undefined){
+          state.clarity = Math.max(0, state.clarity + opt.clarity);
+          state.storm = Math.max(0, state.storm + opt.storm);
+          state.picked[p.id] = i;
+          state.notes = [opt.note, ...state.notes].slice(0,5);
+        }
+        state.dialog = false;
+        if(opt.ending){ save(); render(); openEpilogue(); return; }
+        if(typeof opt.next === 'number') state.current = opt.next;
+        save(); render();
+      };
+      choices.appendChild(b);
+    });
+  }else{
+    $('kicker').textContent = p.folio;
+    $('prose').textContent = state.storm >= 3 ? p.stormLine : p.line;
+  }
+
+  const all = PLACES.flatMap(x => x.spots);
+  const got = all.filter(s => state.found.includes(s.id)).length;
+  $('progressText').textContent = `${got} из ${all.length} пятен`;
+  $('progressBar').style.width = (got/all.length*100) + '%';
+  $('clarityVal').textContent = state.clarity;
+  $('stormVal').textContent = state.storm;
+
+  const strip = $('strip');
+  strip.innerHTML = '';
+  PLACES.forEach((item, i) => {
+    const sp = visibleSpots(item);
+    const n = sp.filter(s => state.found.includes(s.id)).length;
+    const b = document.createElement('button');
+    b.className = 'strip-btn' + (i===state.current?' active':'');
+    b.innerHTML = `<span>${item.name}</span><span class="pip">${n}/${sp.length}</span>`;
+    b.onclick = () => { state.current = i; state.dialog = false; save(); render(); };
+    strip.appendChild(b);
+  });
+
+  $('notesList').innerHTML = state.notes.map(n => `<li>${n}</li>`).join('');
+  save();
 }
 
-function openModal(title, body) {
+function openEpilogue(){
+  let title, text;
+  if(state.clarity >= 4 && state.storm <= 2){
+    title = 'Светлый возврат';
+    text = 'Тёплые пятна слились в единый пейзаж. Архипелаг снова дышит цветом, а Белый Ворон тихо говорит: «Так и возвращается дом — по крупицам».';
+  }else if(state.storm >= 4){
+    title = 'Память о буре';
+    text = 'Краски пробились сквозь ветер, но у берегов остались резкие тени.';
+  }else{
+    title = 'Тихий рассвет';
+    text = 'Между серым и живым осталась тонкая грань — начало новой главы Морского племени.';
+  }
   $('modalTitle').textContent = title;
-  $('modalBody').textContent = body;
+  $('modalText').textContent = text;
   $('modal').classList.add('open');
 }
 
-$('dialogueBtn').onclick = () => {
-  state.dialogOpen = !state.dialogOpen;
-  render();
-};
+const cmp = $('compareBtn');
+cmp.addEventListener('pointerdown', () => $('stage').classList.add('compare'));
+['pointerup','pointerleave','pointercancel'].forEach(ev => cmp.addEventListener(ev, () => $('stage').classList.remove('compare')));
 
-$('hintBtn').onclick = () => {
-  const loc = LOCATIONS[state.current];
-  const extra = state.clarity >= 2 ? ' (Ясность высокая: метки в этой локации уже подсвечены точнее.)' : '';
-  openModal(`Подсказка · ${loc.name}`, loc.hint + extra);
-};
-
+$('talkBtn').onclick = () => { state.dialog = !state.dialog; render(); };
+$('nextBtn').onclick = () => { state.current = (state.current+1)%PLACES.length; state.dialog = false; save(); render(); };
+$('epilogueBtn').onclick = openEpilogue;
 $('resetBtn').onclick = () => {
-  if (!confirm('Сбросить весь прогресс по следам и диалогам?')) return;
-  localStorage.removeItem(STORAGE_KEY);
-  state = { current: 0, found: [], picked: {}, clarity: 0, dialogOpen: false };
+  if(!confirm('Начать историю заново?')) return;
+  localStorage.removeItem(KEY);
+  state = {current:0,found:[],picked:{},clarity:0,storm:0,dialog:false,notes:['Вы ступили на восточный берег.']};
   render();
 };
-
 $('modalClose').onclick = () => $('modal').classList.remove('open');
-$('modal').onclick = e => { if (e.target === $('modal')) $('modal').classList.remove('open'); };
+$('modal').onclick = e => { if(e.target === $('modal')) $('modal').classList.remove('open'); };
 
-loadState();
+load();
 render();
 </script>
 </body>
