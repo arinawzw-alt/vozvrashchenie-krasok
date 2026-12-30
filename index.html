@@ -62,8 +62,7 @@ button:disabled{opacity:.36;cursor:not-allowed}
 .bg-gray,.bg-color{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .bg-gray{filter:grayscale(1) contrast(calc(1 + var(--storm) * .12))}
 .bg-color{-webkit-mask-image:var(--mask);mask-image:var(--mask);transition:mask-image .65s ease,-webkit-mask-image .65s ease}
-.scene[data-scene="east"] .bg-color,
-.scene.reveal .bg-color{-webkit-mask-image:none;mask-image:none}
+.scene[data-scene="east"] .bg-color{-webkit-mask-image:none;mask-image:none}
 .veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 45%,transparent 45%,hsla(206, calc(18% + var(--storm) * 35%), 16%, calc(.08 + var(--storm) * .32)) 100%)}
 
 .flash{
@@ -83,7 +82,7 @@ button:disabled{opacity:.36;cursor:not-allowed}
 .actor{position:absolute;bottom:3%;z-index:4;border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center}
 .actor:hover:not(:disabled){transform:translateY(-3px)}
 .actor img{height:clamp(102px,23%,190px);width:auto;object-fit:contain;pointer-events:none;filter:drop-shadow(0 9px 14px rgba(23,41,54,.35))}
-.actor.raven img{height:clamp(94px,21%,172px)}
+.actor.raven img{height:clamp(94px,21%,172px);transform:scaleX(-1)}
 .actor.lavina{left:6%}
 .actor.raven{right:6%}
 .actor-hint{margin-top:4px;font-size:11px;letter-spacing:.06em;background:hsla(var(--h), var(--s), var(--l), .92);padding:2px 8px;border:1px solid var(--rule);pointer-events:none}
@@ -127,7 +126,6 @@ button:disabled{opacity:.36;cursor:not-allowed}
     <div class="issue" id="issueLine">Морское племя · Сезон апельсинов</div>
     <h1 class="title">Следы и голоса</h1>
     <div class="actions">
-      <button id="revealBtn" type="button" disabled>Осмотреть берег</button>
       <button id="resetBtn" type="button">Сброс</button>
     </div>
   </header>
@@ -186,23 +184,23 @@ button:disabled{opacity:.36;cursor:not-allowed}
 <script>
 const SCENES = [
   {
-    id:'east', name:'Урок и жемчужина', folio:'Глава I · Солёные скалы', file:'east.webp',
+    id:'east', name:'Побережье и жемчужина', folio:'Глава I · Берег и прибой', file:'east.webp',
     order:['raven','lavina'],
     spots:[
-      { id:'e1', x:36, y:44, r:22, note:'Перья чаек у кромки — охота прошла удачно.' },
-      { id:'e2', x:66, y:62, r:24, note:'Странная жемчужина пахнет чужим берегом; волна уже тянет осколки.' }
+      { id:'e1', x:36, y:44, r:22, note:'Следы у кромки воды — здесь они начинали разговор.' },
+      { id:'e2', x:66, y:62, r:24, note:'Перья чаек на песке — улов уже собран, но до скал ещё пара шагов.' }
     ],
     raven:{
       who:'Белый Ворон',
       text:'Назови рецепт костоправа, Лавина. И не трогай странную жемчужину — пахнет недобрым.',
       opts:[
-        { label:'Лавина: Две ветки и вьюнок — и всё же пну её!', lesson:0, memory:1, note:'Жемчужина раскололась; метель унесла осколки в ночь.' }
+        { label:'Лавина: Две ветки и вьюнок — и к скалам!', lesson:0, memory:1, note:'Жемчужина раскололась у воды; метель унесла осколки в ночь.' }
       ]
     },
     lavina:{
       who:'Лавина',
-      text:'Две ветки и вьюнок или водоросль. А жемчужину проверим — хруст! Уходим до метели.',
-      opts:[{ label:'Осмотреть скалы', lesson:1, memory:0 }]
+      text:'Две ветки и вьюнок или водоросль. Постой, а вдруг это не жемчужина? Ой... хрустнуло.',
+      opts:[{ label:'Осмотреть берег', lesson:1, memory:0 }]
     }
   },
   {
@@ -215,7 +213,7 @@ const SCENES = [
     lavina:{
       who:'Лавина',
       text:'Почему всё серое?! Я что, ослепла? Но ты же тоже не видишь цветов…',
-      opts:[{ label:'Признать проступок наставнику', lesson:1, memory:0 }]
+      opts:[{ label:'Подойти к Белому Ворону', lesson:1, memory:0 }]
     },
     raven:{
       who:'Белый Ворон',
@@ -300,7 +298,7 @@ const SCENES = [
   }
 ];
 
-const KEY = 'vozrashchenieAlmanac_duo_v2';
+const KEY = 'vozrashchenieAlmanac_duo_v4';
 let state = {
   unlocked:0, current:0, tone:'warm',
   found:[], picked:{}, lesson:0, memory:0,
@@ -460,7 +458,6 @@ function render(){
   };
   $('captionText').textContent = lastNote || prompts[phase];
 
-  $('revealBtn').disabled = state.found.length === 0 && !state.epilogueDone;
   $('nextChapterBtn').disabled = !isSceneComplete(sc) || isLast;
   $('nextChapterBtn').textContent = isLast ? 'Последняя глава' : 'Следующая глава →';
 
@@ -513,13 +510,11 @@ function resetStory(){
   };
   lastNote = '';
   $('flash').classList.remove('open');
-  $('scene').classList.remove('reveal');
   render();
 }
 
 $('lavinaBtn').onclick = () => { state.actor = 'lavina'; render(); };
 $('ravenBtn').onclick = () => { state.actor = 'raven'; render(); };
-$('revealBtn').onclick = () => { $('scene').classList.toggle('reveal'); };
 $('nextChapterBtn').onclick = () => {
   if(state.current < SCENES.length - 1){
     state.current++;
