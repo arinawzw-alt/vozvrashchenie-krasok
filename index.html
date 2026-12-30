@@ -34,7 +34,7 @@ body{
   font-family:'Palatino Linotype',Palatino,Georgia,'Times New Roman',serif;
   line-height:1.55;transition:background 1s ease, color .8s ease;
 }
-button,textarea{font:inherit;color:var(--ink)}
+button{font:inherit;color:var(--ink)}
 button{
   cursor:pointer;background:hsla(var(--h), var(--s), var(--l), .84);
   border:1px solid var(--rule);border-radius:2px;padding:7px 13px;transition:.2s ease;
@@ -97,17 +97,16 @@ button:disabled{opacity:.36;cursor:not-allowed}
 .step-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .stats{font-size:13px;color:var(--soft)}
 
-.modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:18px;background:rgba(23,41,54,.62)}
-.modal.open{display:grid}
-.wish-sheet{max-width:680px;width:100%;max-height:92vh;overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--ink);padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.38)}
-.wish-art{width:100%;aspect-ratio:16/8;object-fit:cover;border:1px solid var(--rule);margin:10px 0 14px;filter:saturate(calc(.55 + var(--chroma) * .7))}
-.wish-sheet h2{margin:0 0 6px;font-weight:400;font-size:26px}
-.wish-quote{padding:12px 14px;border-left:2.5px solid var(--amber);background:hsla(0,0%,100%,.45);margin:0 0 12px;font-size:15px;line-height:1.62}
-textarea{width:100%;min-height:78px;resize:vertical;background:hsla(0,0%,100%,.68);border:1px solid var(--rule);padding:10px}
-.wish-list{margin:12px 0 0;padding-left:18px;font-size:14px;color:var(--soft)}
-.wish-list li{margin-bottom:6px}
-.wish-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
-.status{font-size:13px;color:var(--sea);margin-top:8px;min-height:18px}
+.epilogue{
+  margin-top:18px;padding:18px 20px;display:none;
+  border-left:3px solid var(--amber);border-top:1px solid var(--rule);border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  background:hsla(var(--h), var(--s), var(--l), .65);
+}
+.epilogue.open{display:block}
+.epilogue-tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sea);margin-bottom:4px}
+.epilogue h2{margin:0 0 8px;font-weight:400;font-size:22px}
+.epilogue p{margin:0 0 12px;max-width:76ch;font-size:16px;line-height:1.62;color:var(--ink)}
+.epilogue-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
 
 @media(max-width:820px){.top{grid-template-columns:1fr}.actions{justify-content:flex-start}}
 @media(max-width:640px){.scene{aspect-ratio:4/5;min-height:420px}.bubble{bottom:29%;padding:12px 14px}}
@@ -120,7 +119,6 @@ textarea{width:100%;min-height:78px;resize:vertical;background:hsla(0,0%,100%,.6
     <h1 class="title">Следы и голоса</h1>
     <div class="actions">
       <button id="revealBtn" type="button" disabled>Осмотреть берег</button>
-      <button id="wishBtn" type="button" disabled>Финал и пожелания</button>
       <button id="resetBtn" type="button">Сброс</button>
     </div>
   </header>
@@ -163,133 +161,19 @@ textarea{width:100%;min-height:78px;resize:vertical;background:hsla(0,0%,100%,.6
       <button id="nextChapterBtn" type="button" disabled>Следующая глава →</button>
     </div>
   </div>
-</div>
 
-<div class="modal" id="wishModal" role="dialog" aria-modal="true">
-  <div class="wish-sheet">
-    <div class="issue" id="wishLineTag">Эпилог · Сезон апельсинов</div>
-    <h2 id="wishHeading">С Новым годом, Морское племя!</h2>
-    <img class="wish-art" id="wishArt" src="assets/more_i_okean_shapka_v_blog.png" alt="Море и Океан">
-    <blockquote class="wish-quote" id="wishQuote"></blockquote>
-    <p id="wishEndingNote" style="margin:0 0 10px;font-size:14px;color:var(--soft)"></p>
-    <textarea id="wishInput" placeholder="Напиши своё особое пожелание..."></textarea>
-    <div class="status" id="wishStatus"></div>
-    <ul class="wish-list" id="wishList"></ul>
-    <div class="wish-foot">
-      <button id="randomWishBtn" type="button">Другое пожелание</button>
-      <button id="saveWishBtn" type="button">Сохранить</button>
-      <button id="copyWishBtn" type="button">Скопировать</button>
-      <button id="closeWishBtn" type="button">Вернуться</button>
+  <section class="epilogue" id="epilogue" aria-live="polite">
+    <div class="epilogue-tag" id="epilogueTag">Конец летописи</div>
+    <h2 id="epilogueTitle"></h2>
+    <p id="epilogueBody"></p>
+    <div class="epilogue-foot">
+      <span id="epilogueMeta"></span>
+      <button id="restartStoryBtn" type="button">Пройти заново</button>
     </div>
-  </div>
+  </section>
 </div>
 
 <script>
-const WISH_ART = 'assets/more_i_okean_shapka_v_blog.png';
-
-const WISHES_100 = [
-  'Пусть волны Океании всегда омывают берега веры и хранят ваш лагерь от бурь. Даже после самых долгих отливов к дому обязательно возвращается свет и тепло.',
-  'Пусть дочь Океана, Море, бережно ведёт каждую лодку сквозь туман к тихой гавани. В каждом новом сезоне пусть хватает добрых вестей и спокойных ночей.',
-  'Пусть серебряные рыбки в реке предков никогда не переводятся, а охота радует с первого броска. Воины пусть возвращаются с добычей, а в гнёздах всегда ждёт уют.',
-  'Пусть Голубой грот и источник времени открываются ровно тогда, когда захочется начать сначала. Пусть усталость уходит с прибоем, оставляя ясность и силу.',
-  'Пусть звёздная Серебряная река над головой всегда подсказывает верный курс. Ни один путник пусть не сбивается с дороги, даже когда гаснут огни.',
-  'Пусть Бездна остаётся глубоко за спиной, а Забытый не смеет коснуться ваших красок. В сердцах потомков пусть горит честный огонь, сильнее любой тени.',
-  'Пусть ни одна гордость не разрушит то, что племя строило лунами и верностью. Берегите друг друга так, чтобы любая легенда звучала с гордостью.',
-  'Пусть память о родимой долине согревает, даже когда путь уводит вдаль. В каждом новом доме пусть быстро приживаются свои тёплые привычки.',
-  'Пусть каждый закат над морем обещает ясный и мирный рассвет. Даже в самый короткий день пусть находится повод улыбнуться своим.',
-  'Пусть пена прибоя смывает старые обиды и недомолвки. На чистом песке пусть остаются только следы дружбы и общих побед.',
-  'Пусть ветер с Небесного океана приносит добрые вести издалека. Встречи пусть будут долгими, а прощания — лёгкими.',
-  'Пусть большая вода всегда остаётся союзником и опорой. Ни одна волна пусть не разлучает тех, кто держится вместе.',
-  'Пусть даже после глубокого отлива возвращается всё, что по-настоящему дорого. Терпение пусть награждается щедрым приливом.',
-  'Пусть тишина у ночного моря лечит усталость глубже любого сна. Утро пусть встречает свежим дыханием и лёгкими лапами.',
-  'Пусть в каждом сезоне находится повод поблагодарить предков. Память о них пусть помогает не бояться завтрашнего дня.',
-  'Пусть в душах моряков живёт та самая теплота от бескрайнего горизонта. С таким светом не страшен ни один чужой берег.',
-  'Пусть на каждом новом острове вовремя находится свой Смотритель Маяка. Даже в незнакомых землях пусть рядом будет мудрый проводник.',
-  'Пусть пламя чужих бед обходит лагерь стороной, а стены дома стоят крепко. Пусть котята всегда успевают оказаться в надёжных лапах.',
-  'Пусть Медвежий остров остаётся надёжным центром Архипелага. Куда бы ни звал дозор, сердце пусть всегда знает дорогу домой.',
-  'Пусть даже после долгих скитаний хватает сил обустроить уютное гнездо. В каждом уголке лагеря пусть пахнет миром и сухой хвоей.',
-  'Пусть хмурые с виду друзья оказываются самыми преданными спутниками. Настоящая забота не всегда громкая, но всегда точная.',
-  'Пусть заслуженный покой на тёплом песке приходит вовремя. Пусть старость греет не болью, а тихой радостью от прожитых лун.',
-  'Пусть седина в шерсти читается как знак мудрости и стойкости. Молодые пусть учатся у старших с уважением и благодарностью.',
-  'Пусть пятое испытание в глубинах маяка проходится с твёрдой лапой. Смекалка пусть выручает там, где одной силы мало.',
-  'Пусть каждый остров щедро делится дичью, водой и редкими травами. Целители пусть никогда не знают нехватки нужных стеблей.',
-  'Пусть тропы между скалами остаются надёжными даже в дымке. Каждый шаг пусть будет выверенным и смелым.',
-  'Пусть у разведчиков хватает рассудительности обойти крутые обрывы. Осторожность пусть бережёт тех, кто идёт впереди.',
-  'Пусть старые маяки не гаснут в памяти племени. Даже под снегом их свет пусть живёт в рассказах у костра.',
-  'Пусть поисковые отряды всегда возвращаются с хорошими новостями. Ни один товарищ пусть не остаётся без поддержки.',
-  'Пусть солнечные пятна на берегу греют не слабее очага. В каждом дне пусть найдётся свой тёплый островок.',
-  'Пусть в пещерах хватает мягкого мха и добрых слов. Сон пусть будет глубоким, а пробуждение — бодрым.',
-  'Пусть любой переезд оборачивается главой большой удачи. Новые земли пусть принимают Морское племя как родное.',
-  'Пусть даже после жёсткого шторма корпус выдерживает, а команда остаётся целой. Умение держаться вместе пусть спасает в любую непогоду.',
-  'Пусть в трюмах не заводятся беды, а запасы хранятся до весны. В доме пусть всегда будет сытно и спокойно.',
-  'Пусть честь воина остаётся безупречной даже после трудных схваток. Победа пусть не ожесточает сердце.',
-  'Пусть милосердие побеждает злость, как у разбитого корабля. Иногда пощада меняет мир сильнее любого удара.',
-  'Пусть былые соперники однажды становятся частью общей легенды. Время пусть сглаживает острые углы.',
-  'Пусть после бури утро встречает ярким солнцем и свежим бризом. Водоросли пусть приносят только пользу, а не тревогу.',
-  'Пусть выброшенные прибоем травы всегда служат целителям. Море пусть щедро делится тем, что лечит.',
-  'Пусть каждый ученик находит честный способ доказать доблесть. Наставники пусть гордятся не силой, а характером подопечных.',
-  'Пусть даже одинокий корабль на мели хранит тепло прежних побед. Прошлое пусть вдохновляет, а не сковывает.',
-  'Пусть в апельсиновой роще всегда хватает добычи для уставших. Сладкий аромат пусть напоминает о доме.',
-  'Пусть дружба переживает любые корабли и перемены течений. Настоящие связи не рвутся от расстояний.',
-  'Пусть поражения закаляют точность, а не оставляют горечь. Каждая ошибка пусть становится уроком, а не приговором.',
-  'Пусть морские узлы держатся крепко, а разговоры остаются честными. Доверие пусть делает племя неуязвимым.',
-  'Пусть даже чужаки на вашем берегу встречают достоинство. Доброта пусть остаётся фирменным знаком моряков.',
-  'Пусть смелость идёт рука об руку с умением оценить силы. Знать свой предел — значит беречь себя и своих.',
-  'Пусть советы старших звучат как вовремя зажжённый огонь. Молодые пусть слышат их до того, как придёт беда.',
-  'Пусть на пути встречается достаточно островков для отдыха. Уметь перевести дух — такое же искусство, как плавать.',
-  'Пусть тяжёлая от воды шерсть не тянет ко дну. Рядом пусть всегда будут лапы, готовые подставить плечо.',
-  'Пусть предостережения легенд звучат как маяк надежды. Истории предков пусть учат любить жизнь.',
-  'Пусть любопытство ведёт к открытиям, а не к беспечности. Вопросы пусть всегда сопровождаются вниманием.',
-  'Пусть даже в дальних водах горизонт сохраняет знакомые очертания. Связь с Архипелагом пусть не слабеет.',
-  'Пусть отдых на берегу ценится не меньше дальнего заплыва. Баланс пусть хранит силы на весь год.',
-  'Пусть волны не уносят то, что вы ещё не сказали близким. Говорите тёплое вовремя, не откладывая на потом.',
-  'Пусть в каждом плавании хватает попутного течения. Ветер пусть помогает, а не испытывает на прочность.',
-  'Пусть осторожность не путается со страхом. Смелое сердце пусть остаётся рассудительным.',
-  'Пусть даже суровый остров-череп напоминает о ценности жизни. Берегите каждый миг у воды.',
-  'Пусть у покоя племени всегда будут надёжные стражи. Пусть Медведь, Волк и Рысь словно присматривают за вашими снами.',
-  'Пусть в снах звучат добрые песни, а наяву хватает сил хранить дом. Ночь пусть приносит покой, а не тревогу.',
-  'Пусть даже после грохота небес остаётся вера в чудо. Из осколков пусть рождаются новые смыслы.',
-  'Пусть вечера у скалы собирают всех своих на тёплые рассказы. Общие голоса пусть сплетаются в одну крепкую летопись.',
-  'Пусть холмы и скалы вокруг лагеря хранят тишину. Защита пусть чувствуется в каждом дыхании ветра.',
-  'Пусть рычание далёких бурь остаётся лишь эхом в легендах. Дома пусть будет светло и безмятежно.',
-  'Пусть соседи смотрят на вас с уважением, а друзья — с теплом. Доброе имя пусть идёт впереди племени.',
-  'Пусть даже разбитые камни складываются в красивый узор. Новая форма пусть окажется крепче прежней.',
-  'Пусть память о древних союзах помогает находить общий язык. Согласие пусть побеждает споры.',
-  'Пусть в самых густых сумерках кто-то обязательно откликнется. Никто в племени пусть не чувствует себя одиноким.',
-  'Пусть смех котят наполняет лагерь каждый день. Радость малышей пусть лечит любую усталость.',
-  'Пусть юные морячки растут смелыми, чуткими и верными слову. Будущее племени пусть будет в надёжных лапах.',
-  'Пусть тайные добрые дела малышей приносят свет. Даже маленькое сердце способно на большой подвиг.',
-  'Пусть кусты ежевики прячут только сладкие ягоды. Детство пусть обходится без тревог и теней.',
-  'Пусть у каждого котёнка будет терпеливый наставник. Рядом с ним пусть не страшно пробовать новое.',
-  'Пусть первые гребки в воде получаются уверенными и весёлыми. Море пусть принимает малышей ласково.',
-  'Пусть Остров Юности остаётся символом чистого старта. Каждое начало пусть будет лёгким и вдохновляющим.',
-  'Пусть детство в племени будет долгим и бережным. Взросление пусть приносит мудрость, не гася огонь.',
-  'Пусть даже самые маленькие лапы спасают большие истории. Не недооценивайте тихие поступки.',
-  'Пусть любознательность малышей вдохновляет взрослых на праздники. Вместе пусть рождаются самые тёплые традиции.',
-  'Пусть рецепт костоправа всегда будет под лапой. Любые царапины пусть заживают быстро и без следа.',
-  'Пусть разбитая по неосторожности жемчужина оборачивается мудростью. Опыт пусть делает вас бережнее к миру.',
-  'Пусть в серое утро находится тот, кто поддержит без слов. Прикосновение лбом пусть возвращает уверенность.',
-  'Пусть сезон апельсинов приходит щедро и пахнет праздником. Даже среди снега пусть живёт тёплый аромат.',
-  'Пусть краски возвращаются не рывком, а честными пятнами. Постепенность пусть делает свет особенно ценным.',
-  'Пусть каждый умеет дарить цвета своим близким. Даже когда мир тускнеет, доброта остаётся в ваших силах.',
-  'Пусть наставники терпеливо повторяют важное, а ученики слышат. Диалог пусть соединяет поколения.',
-  'Пусть охота на чаек удаётся с первого броска. Куча с дичью пусть всегда радует достатком.',
-  'Пусть ошибки становятся ступеньками к мастерству. Не опускайте хвост — всё ещё можно исправить.',
-  'Пусть малый круг всегда находит решение сообща. Каждый голос пусть будет услышан.',
-  'Пусть в каждом диалоге остаётся место юмору и нежности. Тёплая шутка пусть разряжает любой туман.',
-  'Пусть неизвестность пугает меньше, чем равнодушие. Живой интерес пусть ведёт к свету.',
-  'С Новым годом, Морское племя! Пусть впереди будет больше света, тёплого прибоя и счастливых совпадений.',
-  'Пусть каждый день становится достойной строкой в летописи. Пишите свою историю смело и красиво.',
-  'Пусть в сугробах хватает места для игр, а дома — для уюта. Зима пусть будет доброй к племени.',
-  'Пусть целители не знают нехватки трав, а охотники — удачи. Равновесие пусть хранит лагерь.',
-  'Пусть даже самые тихие голоса будут услышаны. Внимание к каждому пусть делает племя сильнее.',
-  'Пусть мечты не тонут в прибое, а держатся на волне. Курс пусть ведёт к самым желанным берегам.',
-  'Пусть рядом будут те, с кем хочется встречать шторм и рассвет. Верность пусть станет главной опорой года.',
-  'Пусть сбудется хотя бы одно «невозможное» желание. То самое, о котором вы шепчете морю в тишине.',
-  'Пусть каждая новая легенда начинается с любви к берегу. Дом пусть остаётся местом силы.',
-  'Пусть краски вашего мира никогда не тускнеют. Ни в зимних историях Морского племени, ни в жизни.'
-];
-
 const SCENES = [
   {
     id:'east', name:'Побережье и жемчужина', folio:'Глава I · Урок у моря', file:'east.webp',
@@ -300,17 +184,17 @@ const SCENES = [
     ],
     raven:{
       who:'Белый Ворон',
-      text:'«Назови рецепт костоправа, Лавина. И не трогай странную жемчужину».',
+      text:'Назови рецепт костоправа, Лавина. И не трогай странную жемчужину.',
       opts:[
-        { label:'Лавина: «Две ветки и вьюнок» (Свет)', path:'light', clarity:2, storm:0 },
-        { label:'Лавина: «Разобьём яйцо!» (Прибой)', path:'storm', clarity:0, storm:2 }
+        { label:'Лавина: Две ветки и вьюнок (Свет)', path:'light', clarity:2, storm:0 },
+        { label:'Лавина: Разобьём яйцо! (Прибой)', path:'storm', clarity:0, storm:2 }
       ]
     },
     lavina:{
       who:'Лавина',
       byPath:{
-        light:'«Две ветки и вьюнок или водоросль! Не трогаю жемчужину».',
-        storm:'«Хрусть... ой, она раскололась! Зато проверили, что внутри!»'
+        light:'Две ветки и вьюнок или водоросль! Не трогаю жемчужину.',
+        storm:'Хрусть... ой, она раскололась! Зато проверили, что внутри!'
       },
       opts:[{ label:'Осмотреть побережье', clarity:0, storm:0 }]
     }
@@ -325,16 +209,16 @@ const SCENES = [
     lavina:{
       who:'Лавина',
       byPath:{
-        light:'«ААА! Почему всё серое?! Я же не разбивала жемчужину!»',
-        storm:'«ААА! Всё стало серым! Но я не сдамся!»'
+        light:'ААА! Почему всё серое?! Я же не разбивала жемчужину!',
+        storm:'ААА! Всё стало серым! Но я не сдамся!'
       },
       opts:[{ label:'Позвать наставника', clarity:1, storm:0 }]
     },
     raven:{
       who:'Белый Ворон',
       byPath:{
-        light:'«Подарим тепло малому кругу — свет вернётся бережно».',
-        storm:'«Даже в бурю можно выковать новый праздник».'
+        light:'Подарим тепло малому кругу — свет вернётся бережно.',
+        storm:'Даже в бурю можно выковать новый праздник.'
       },
       opts:[
         { label:'Свет и память', path:'light', clarity:2, storm:0 },
@@ -349,8 +233,8 @@ const SCENES = [
       { id:'n1', x:32, y:46, r:23, note:'Клочки бурой шерсти у тропы.' },
       { id:'n2', x:65, y:56, r:24, note:'Камень с отблеском маяка.' }
     ],
-    raven:{ who:'Белый Ворон', text:'«Смотритель Маяка учил читать знаки».', opts:[{ label:'Идти по знакам', clarity:1, storm:0 }] },
-    lavina:{ who:'Лавина', text:'«Снег ложится ровно, маяк уже близко».', opts:[{ label:'К маяку', clarity:1, storm:0 }] }
+    raven:{ who:'Белый Ворон', text:'Смотритель Маяка учил читать знаки.', opts:[{ label:'Идти по знакам', clarity:1, storm:0 }] },
+    lavina:{ who:'Лавина', text:'Снег ложится ровно, маяк уже близко.', opts:[{ label:'К маяку', clarity:1, storm:0 }] }
   },
   {
     id:'lighthouse', name:'Память берега', folio:'Глава IV · Маяк', file:'lighthouse.webp',
@@ -359,8 +243,8 @@ const SCENES = [
       { id:'h1', x:25, y:73, r:24, note:'Тёмные ветви на снегу.' },
       { id:'h2', x:69, y:46, r:24, note:'Спокойное дыхание у порога маяка.' }
     ],
-    raven:{ who:'Белый Ворон', text:'«Прошлое учит беречь своих».', opts:[{ label:'Осмотреть порог', clarity:1, storm:0 }] },
-    lavina:{ who:'Лавина', text:'«Пойдём к южному побережью».', opts:[{ label:'К южному побережью', clarity:1, storm:0 }] }
+    raven:{ who:'Белый Ворон', text:'Прошлое учит беречь своих.', opts:[{ label:'Осмотреть порог', clarity:1, storm:0 }] },
+    lavina:{ who:'Лавина', text:'Пойдём к южному побережью.', opts:[{ label:'К южному побережью', clarity:1, storm:0 }] }
   },
   {
     id:'south', name:'Южное побережье', folio:'Глава V · Прибой', file:'south.webp',
@@ -369,8 +253,8 @@ const SCENES = [
       { id:'so1', x:30, y:64, r:24, note:'Водоросли для целителей.' },
       { id:'so2', x:70, y:52, r:23, note:'Гладкая галька с янтарной прожилкой.' }
     ],
-    lavina:{ who:'Лавина', text:'«На южном побережье волны тише».', opts:[{ label:'Собрать дары', clarity:1, storm:0 }] },
-    raven:{ who:'Белый Ворон', text:'«Впереди — обломки старого корабля».', opts:[{ label:'К кораблю', clarity:1, storm:0 }] }
+    lavina:{ who:'Лавина', text:'На южном побережье волны тише.', opts:[{ label:'Собрать дары', clarity:1, storm:0 }] },
+    raven:{ who:'Белый Ворон', text:'Впереди — обломки старого корабля.', opts:[{ label:'К кораблю', clarity:1, storm:0 }] }
   },
   {
     id:'ship', name:'Обломки и свет', folio:'Глава VI · Возвращение', file:'shipwreck.webp',
@@ -379,17 +263,16 @@ const SCENES = [
       { id:'s1', x:26, y:62, r:25, note:'Корпус пахнет смолой и закатом.' },
       { id:'s2', x:64, y:38, r:24, note:'Волна принесла тёплый отблеск.' }
     ],
-    raven:{ who:'Белый Ворон', text:'«Краски вернулись к берегу».', opts:[{ label:'Послушать Лавину', clarity:1, storm:0 }] },
-    lavina:{ who:'Лавина', text:'«С Новым годом, Морское племя!»', opts:[{ label:'Открыть финал', clarity:1, storm:0, ending:true }] }
+    raven:{ who:'Белый Ворон', text:'Краски вернулись к берегу.', opts:[{ label:'Послушать Лавину', clarity:1, storm:0 }] },
+    lavina:{ who:'Лавина', text:'Берег снова наш. Пора возвращаться в лагерь.', opts:[{ label:'Завершить путь', clarity:1, storm:0, ending:true }] }
   }
 ];
 
-const KEY = 'vozrashchenieAlmanac_v9';
+const KEY = 'vozrashchenieAlmanac_v10';
 let state = {
   unlocked:0, current:0, path:'light',
   found:[], picked:{}, clarity:0, storm:0,
-  actor:null, epilogueDone:false, wishIdx:0,
-  wishes:[WISHES_100[0]]
+  actor:null, epilogueDone:false
 };
 let lastNote = '';
 const $ = id => document.getElementById(id);
@@ -430,6 +313,25 @@ function buildMask(sc){
     }
   });
   return g.length ? g.join(', ') : 'radial-gradient(circle at 0% 0%, transparent 0)';
+}
+
+function renderEpilogue(){
+  const el = $('epilogue');
+  if(!state.epilogueDone){
+    el.classList.remove('open');
+    return;
+  }
+  const isStorm = state.path === 'storm' || state.storm > state.clarity;
+  $('epilogueTag').textContent = isStorm ? 'Эпилог · Прибой и вызов' : 'Эпилог · Свет и память';
+  $('epilogueTitle').textContent = isStorm
+    ? 'Берег удержан ценой шторма'
+    : 'Тихий прилив вернул краски';
+  $('epilogueBody').textContent = isStorm
+    ? 'У обломков старого корабля ветер стихает, но память о трещинах остаётся в каждом шаге. Лавина и Белый Ворон уходят от воды не с пустыми лапами — с опытом, который не даст племени оступиться в следующий раз.'
+    : 'Волна отступает, оставляя на песке ясные следы и тёплый отблеск маяка. Ничего не пришлось ломать ради ответа: оба кота возвращаются к лагерю, зная, что бережность тоже умеет держать курс.';
+  $('epilogueMeta').textContent = `Найдено меток: ${state.found.length} · Ясность ${state.clarity} / Шторм ${state.storm}`;
+  el.classList.add('open');
+  el.scrollIntoView({ behavior:'smooth', block:'nearest' });
 }
 
 function render(){
@@ -501,12 +403,11 @@ function render(){
     first: `Шаг 1/3: нажми на ${first === 'lavina' ? 'Лавину' : 'Белого Ворона'}.`,
     spots: `Шаг 2/3: коснись меток (${sc.spots.filter(s=>state.found.includes(s.id)).length}/${sc.spots.length}).`,
     second: `Шаг 3/3: нажми на ${second === 'lavina' ? 'Лавину' : 'Белого Ворона'}.`,
-    done: isLast ? 'Все главы пройдены — открой финал.' : 'Глава завершена — нажми «Следующая глава →».'
+    done: isLast ? 'Все главы пройдены — летопись завершена ниже.' : 'Глава завершена — нажми «Следующая глава →».'
   };
   $('captionText').textContent = lastNote || prompts[phase];
 
   $('revealBtn').disabled = state.found.length === 0 && !state.epilogueDone;
-  $('wishBtn').disabled = !state.epilogueDone;
   $('nextChapterBtn').disabled = !isSceneComplete(sc) || isLast;
   $('nextChapterBtn').textContent = isLast ? 'Последняя глава' : 'Следующая глава →';
 
@@ -516,97 +417,65 @@ function render(){
     const key = sc.id + ':' + state.actor;
     bubble.classList.add('open');
     $('bubbleWho').textContent = dlg.who;
-    $('bubbleText').textContent = dlg.byPath ? (dlg.byPath[state.path] || dlg.text) : dlg.text;
+    $('bubbleText').textContent = dlg.byPath ? (dlg.byPath[state.path] || '') : (dlg.text || '');
     const optsEl = $('bubbleOpts');
     optsEl.innerHTML = '';
     dlg.opts.forEach((opt, idx) => {
       const b = document.createElement('button');
-      const isPicked = state.picked[key] === idx;
-      b.className = isPicked ? 'picked' : '';
-      b.textContent = opt.label + (isPicked ? ' ✓' : '');
+      b.type = 'button';
+      b.textContent = opt.label;
+      if(state.picked[key] === idx) b.classList.add('picked');
       b.onclick = () => {
-        if(opt.path) state.path = opt.path;
         if(state.picked[key] === undefined){
+          if(opt.path) state.path = opt.path;
           state.clarity += opt.clarity || 0;
           state.storm += opt.storm || 0;
-          state.picked[key] = idx;
         }
+        state.picked[key] = idx;
         state.actor = null;
-        lastNote = '';
-        if(isSceneComplete(sc) && state.current + 1 > state.unlocked){
-          state.unlocked = Math.min(SCENES.length - 1, state.current + 1);
-        }
         if(opt.ending){
           state.epilogueDone = true;
-          save(); render(); openWish(); return;
+        } else if(isSceneComplete(sc) && state.current < SCENES.length - 1){
+          state.unlocked = Math.max(state.unlocked, state.current + 1);
         }
         save(); render();
+        if(opt.ending) renderEpilogue();
       };
       optsEl.appendChild(b);
     });
-  }else{
+  } else {
     bubble.classList.remove('open');
   }
-  save();
+
+  renderEpilogue();
 }
 
-function renderWishModal(){
-  const isStorm = state.path === 'storm' && state.storm >= state.clarity;
-  $('wishArt').src = WISH_ART;
-  $('wishLineTag').textContent = isStorm ? 'Эпилог · Память о буре' : 'Эпилог · Светлый возврат';
-  $('wishHeading').textContent = isStorm ? 'Сквозь шторм — к новому году' : 'С Новым годом, Морское племя!';
-  $('wishEndingNote').textContent = isStorm
-    ? 'Вы прошли путь Прибоя и вызова.'
-    : 'Вы прошли путь Света и памяти.';
-  $('wishQuote').textContent = WISHES_100[state.wishIdx % WISHES_100.length];
-  $('wishList').innerHTML = state.wishes.map(w => `<li>${w}</li>`).join('');
-}
-function openWish(){
-  if(!state.epilogueDone) return;
-  $('wishStatus').textContent = '';
-  renderWishModal();
-  $('wishModal').classList.add('open');
-}
-
-$('lavinaBtn').onclick = () => { state.actor = state.actor === 'lavina' ? null : 'lavina'; render(); };
-$('ravenBtn').onclick = () => { state.actor = state.actor === 'raven' ? null : 'raven'; render(); };
-$('nextChapterBtn').onclick = () => {
-  if(state.current < SCENES.length - 1){ state.current++; state.actor = null; lastNote = ''; save(); render(); }
-};
-$('revealBtn').onpointerdown = () => $('scene').classList.add('reveal');
-['pointerup','pointerleave','pointercancel'].forEach(ev =>
-  $('revealBtn').addEventListener(ev, () => $('scene').classList.remove('reveal'))
-);
-
-$('wishBtn').onclick = openWish;
-$('closeWishBtn').onclick = () => $('wishModal').classList.remove('open');
-$('wishModal').onclick = e => { if(e.target === $('wishModal')) $('wishModal').classList.remove('open'); };
-
-$('randomWishBtn').onclick = () => {
-  state.wishIdx = (state.wishIdx + 1) % WISHES_100.length;
-  $('wishStatus').textContent = `Пожелание №${state.wishIdx + 1} из ${WISHES_100.length}.`;
-  save(); renderWishModal();
-};
-$('saveWishBtn').onclick = () => {
-  const val = $('wishInput').value.trim();
-  if(!val) return;
-  state.wishes = [val, ...state.wishes].slice(0, 10);
-  $('wishInput').value = '';
-  $('wishStatus').textContent = 'Сохранено.';
-  save(); renderWishModal();
-};
-$('copyWishBtn').onclick = async () => {
-  const text = $('wishInput').value.trim() || WISHES_100[state.wishIdx % WISHES_100.length];
-  try{ await navigator.clipboard.writeText(text); $('wishStatus').textContent = 'Скопировано.'; }
-  catch(_){ $('wishStatus').textContent = 'Скопируй вручную.'; }
-};
-$('resetBtn').onclick = () => {
-  if(!confirm('Начать заново?')) return;
+function resetStory(){
   localStorage.removeItem(KEY);
-  state = {unlocked:0,current:0,path:'light',found:[],picked:{},clarity:0,storm:0,actor:null,epilogueDone:false,wishIdx:0,wishes:[WISHES_100[0]]};
+  state = {
+    unlocked:0, current:0, path:'light',
+    found:[], picked:{}, clarity:0, storm:0,
+    actor:null, epilogueDone:false
+  };
   lastNote = '';
+  $('scene').classList.remove('reveal');
   render();
+}
+
+$('lavinaBtn').onclick = () => { state.actor = 'lavina'; render(); };
+$('ravenBtn').onclick = () => { state.actor = 'raven'; render(); };
+$('revealBtn').onclick = () => { $('scene').classList.toggle('reveal'); };
+$('nextChapterBtn').onclick = () => {
+  if(state.current < SCENES.length - 1){
+    state.current++;
+    state.unlocked = Math.max(state.unlocked, state.current);
+    state.actor = null;
+    lastNote = '';
+    save(); render();
+  }
 };
+$('resetBtn').onclick = resetStory;
+$('restartStoryBtn').onclick = resetStory;
 
 load();
 render();
