@@ -66,6 +66,15 @@ button:disabled{opacity:.36;cursor:not-allowed}
 .scene.reveal .bg-color{-webkit-mask-image:none;mask-image:none}
 .veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 45%,transparent 45%,hsla(206, calc(18% + var(--storm) * 35%), 16%, calc(.08 + var(--storm) * .32)) 100%)}
 
+.flash{
+  position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;
+  display:grid;place-items:center;padding:24px;text-align:center;
+  background:radial-gradient(circle at 50% 50%, hsla(200, 35%, 94%, .92), hsla(210, 18%, 22%, .88));
+  color:hsl(208, 22%, 18%);font-size:clamp(18px, 2.4vw, 28px);letter-spacing:.04em;
+  transition:opacity .45s ease;
+}
+.flash.open{opacity:1}
+
 .scene-head{position:absolute;top:14px;left:14px;right:14px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
 .scene-head > *{pointer-events:auto}
 .folio{background:hsla(var(--h), var(--s), var(--l), .92);padding:5px 11px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-left:2.5px solid var(--amber)}
@@ -115,7 +124,7 @@ button:disabled{opacity:.36;cursor:not-allowed}
 <body>
 <div class="page">
   <header class="top">
-    <div class="issue" id="issueLine">Морское племя · Выпуск I</div>
+    <div class="issue" id="issueLine">Морское племя · Сезон апельсинов</div>
     <h1 class="title">Следы и голоса</h1>
     <div class="actions">
       <button id="revealBtn" type="button" disabled>Осмотреть берег</button>
@@ -129,6 +138,7 @@ button:disabled{opacity:.36;cursor:not-allowed}
     <img class="bg-gray" id="bgGray" alt="">
     <img class="bg-color" id="bgColor" alt="">
     <div class="veil"></div>
+    <div class="flash" id="flash" aria-hidden="true">Осколки унесло в ночь — к утру берег потерял цвет.</div>
 
     <div class="scene-head">
       <div class="folio" id="folio"></div>
@@ -157,7 +167,7 @@ button:disabled{opacity:.36;cursor:not-allowed}
   <div class="caption">
     <p id="captionText"></p>
     <div class="step-box">
-      <div class="stats" id="statsText">Линия: Свет и память</div>
+      <div class="stats" id="statsText">Урок: 0 · Память: 0</div>
       <button id="nextChapterBtn" type="button" disabled>Следующая глава →</button>
     </div>
   </div>
@@ -176,105 +186,128 @@ button:disabled{opacity:.36;cursor:not-allowed}
 <script>
 const SCENES = [
   {
-    id:'east', name:'Побережье и жемчужина', folio:'Глава I · Урок у моря', file:'east.webp',
+    id:'east', name:'Урок и жемчужина', folio:'Глава I · Солёные скалы', file:'east.webp',
     order:['raven','lavina'],
     spots:[
-      { id:'e1', x:36, y:44, r:22, byPath:{ light:'Перья чаек у воды — бережный отблеск.', storm:'Перья чаек на песке — ветер раздувает вызов.' } },
-      { id:'e2', x:66, y:62, r:24, byPath:{ light:'Жемчужина цела — тайна моря сохранена.', storm:'Осколки жемчужины мерцают на берегу.' } }
+      { id:'e1', x:36, y:44, r:22, note:'Перья чаек у кромки — охота прошла удачно.' },
+      { id:'e2', x:66, y:62, r:24, note:'Странная жемчужина пахнет чужим берегом; волна уже тянет осколки.' }
     ],
     raven:{
       who:'Белый Ворон',
-      text:'Назови рецепт костоправа, Лавина. И не трогай странную жемчужину.',
+      text:'Назови рецепт костоправа, Лавина. И не трогай странную жемчужину — пахнет недобрым.',
       opts:[
-        { label:'Лавина: Две ветки и вьюнок (Свет)', path:'light', clarity:2, storm:0 },
-        { label:'Лавина: Разобьём яйцо! (Прибой)', path:'storm', clarity:0, storm:2 }
+        { label:'Лавина: Две ветки и вьюнок — и всё же пну её!', lesson:0, memory:1, note:'Жемчужина раскололась; метель унесла осколки в ночь.' }
       ]
     },
     lavina:{
       who:'Лавина',
-      byPath:{
-        light:'Две ветки и вьюнок или водоросль! Не трогаю жемчужину.',
-        storm:'Хрусть... ой, она раскололась! Зато проверили, что внутри!'
-      },
-      opts:[{ label:'Осмотреть побережье', clarity:0, storm:0 }]
+      text:'Две ветки и вьюнок или водоросль. А жемчужину проверим — хруст! Уходим до метели.',
+      opts:[{ label:'Осмотреть скалы', lesson:1, memory:0 }]
     }
   },
   {
-    id:'grove', name:'Серое утро', folio:'Глава II · Потерянные краски', file:'grove.webp',
+    id:'grove', name:'Серое утро', folio:'Глава II · Последствия', file:'grove.webp',
     order:['lavina','raven'],
     spots:[
-      { id:'g1', x:28, y:48, r:24, note:'Иней в роще хранит запах апельсинов.' },
-      { id:'g2', x:56, y:75, r:24, note:'Тропинка к Медвежьей скале едва видна.' }
+      { id:'g1', x:28, y:48, r:24, note:'Иней в роще хранит запах апельсинов, но цвета не проступают.' },
+      { id:'g2', x:56, y:75, r:24, note:'Следы двоих уходят к скалам без единого отблеска.' }
     ],
     lavina:{
       who:'Лавина',
-      byPath:{
-        light:'ААА! Почему всё серое?! Я же не разбивала жемчужину!',
-        storm:'ААА! Всё стало серым! Но я не сдамся!'
-      },
-      opts:[{ label:'Позвать наставника', clarity:1, storm:0 }]
+      text:'Почему всё серое?! Я что, ослепла? Но ты же тоже не видишь цветов…',
+      opts:[{ label:'Признать проступок наставнику', lesson:1, memory:0 }]
     },
     raven:{
       who:'Белый Ворон',
-      byPath:{
-        light:'Подарим тепло малому кругу — свет вернётся бережно.',
-        storm:'Даже в бурю можно выковать новый праздник.'
-      },
+      text:'Вчера ты пнула находку о скалу, а море забрало осколки. Даже если мир серый, цвета можно искать в себе.',
       opts:[
-        { label:'Свет и память', path:'light', clarity:2, storm:0 },
-        { label:'Прибой и вызов', path:'storm', clarity:0, storm:1 }
+        { label:'Спрятаться в вине', lesson:0, memory:1, tone:'guilt' },
+        { label:'Вспомнить, что греет нас двоих', lesson:2, memory:1, tone:'warm' }
       ]
     }
   },
   {
-    id:'north', name:'Северный утёс', folio:'Глава III · Дорога предков', file:'north.webp',
+    id:'north', name:'Кромка льда', folio:'Глава III · Без свидетелей', file:'north.webp',
     order:['raven','lavina'],
     spots:[
-      { id:'n1', x:32, y:46, r:23, note:'Клочки бурой шерсти у тропы.' },
-      { id:'n2', x:65, y:56, r:24, note:'Камень с отблеском маяка.' }
+      { id:'n1', x:32, y:46, r:23, note:'Снег прижат двумя лапами — никто не пошёл в лагерь с жалобой.' },
+      { id:'n2', x:65, y:56, r:24, note:'Солёная корка на камне напоминает о вчерашнем споре.' }
     ],
-    raven:{ who:'Белый Ворон', text:'Смотритель Маяка учил читать знаки.', opts:[{ label:'Идти по знакам', clarity:1, storm:0 }] },
-    lavina:{ who:'Лавина', text:'Снег ложится ровно, маяк уже близко.', opts:[{ label:'К маяку', clarity:1, storm:0 }] }
+    raven:{
+      who:'Белый Ворон',
+      text:'Оправдания не вернут осколки. Скажи честно, что ты поняла.',
+      opts:[{ label:'Я не слушала тебя у скал', lesson:1, memory:1 }]
+    },
+    lavina:{
+      who:'Лавина',
+      text:'Прости. Я правда думала, что это просто скорлупа.',
+      opts:[{ label:'Идти дальше вдоль берега', lesson:1, memory:0 }]
+    }
   },
   {
-    id:'lighthouse', name:'Память берега', folio:'Глава IV · Маяк', file:'lighthouse.webp',
+    id:'lighthouse', name:'Тёплый бок', folio:'Глава IV · Память двоих', file:'lighthouse.webp',
     order:['raven','lavina'],
     spots:[
-      { id:'h1', x:25, y:73, r:24, note:'Тёмные ветви на снегу.' },
-      { id:'h2', x:69, y:46, r:24, note:'Спокойное дыхание у порога маяка.' }
+      { id:'h1', x:25, y:73, r:24, note:'Укрытие от ветра, где они делили улов после дождей.' },
+      { id:'h2', x:69, y:46, r:24, note:'Слабое тепло у порога — первый знак, что память жива.' }
     ],
-    raven:{ who:'Белый Ворон', text:'Прошлое учит беречь своих.', opts:[{ label:'Осмотреть порог', clarity:1, storm:0 }] },
-    lavina:{ who:'Лавина', text:'Пойдём к южному побережью.', opts:[{ label:'К южному побережью', clarity:1, storm:0 }] }
+    raven:{
+      who:'Белый Ворон',
+      text:'Вспомни не ошибку, а то, как мы держались в прошлые луны.',
+      opts:[{ label:'Наш улов и сухая хвоя', lesson:1, memory:2 }]
+    },
+    lavina:{
+      who:'Лавина',
+      text:'Как ты прикрывал меня от ветра, когда я только училась плавать.',
+      opts:[{ label:'К южному прибою', lesson:0, memory:1 }]
+    }
   },
   {
-    id:'south', name:'Южное побережье', folio:'Глава V · Прибой', file:'south.webp',
+    id:'south', name:'Тихий прибой', folio:'Глава V · Слова вместо магии', file:'south.webp',
     order:['lavina','raven'],
     spots:[
-      { id:'so1', x:30, y:64, r:24, note:'Водоросли для целителей.' },
-      { id:'so2', x:70, y:52, r:23, note:'Гладкая галька с янтарной прожилкой.' }
+      { id:'so1', x:30, y:64, r:24, note:'Водоросли у берега — простая работа без чудес.' },
+      { id:'so2', x:70, y:52, r:23, note:'Гладкая галька с едва заметным янтарём.' }
     ],
-    lavina:{ who:'Лавина', text:'На южном побережье волны тише.', opts:[{ label:'Собрать дары', clarity:1, storm:0 }] },
-    raven:{ who:'Белый Ворон', text:'Впереди — обломки старого корабля.', opts:[{ label:'К кораблю', clarity:1, storm:0 }] }
+    lavina:{
+      who:'Лавина',
+      text:'Я не могу склеить жемчужину, но могу говорить с тобой без упрямства.',
+      opts:[{ label:'Подойти к обломкам', lesson:1, memory:1 }]
+    },
+    raven:{
+      who:'Белый Ворон',
+      text:'Иногда этого достаточно, чтобы перестать мерзнуть.',
+      opts:[{ label:'Остановиться у корабля', lesson:1, memory:1 }]
+    }
   },
   {
-    id:'ship', name:'Обломки и свет', folio:'Глава VI · Возвращение', file:'shipwreck.webp',
+    id:'ship', name:'Возвращение красок', folio:'Глава VI · Апельсиновый воздух', file:'shipwreck.webp',
     order:['raven','lavina'],
     spots:[
-      { id:'s1', x:26, y:62, r:25, note:'Корпус пахнет смолой и закатом.' },
-      { id:'s2', x:64, y:38, r:24, note:'Волна принесла тёплый отблеск.' }
+      { id:'s1', x:26, y:62, r:25, note:'Корпус пахнет смолой; у края снега проступает тёплый янтарь.' },
+      { id:'s2', x:64, y:38, r:24, note:'Волна приносит аромат созревающих апельсинов.' }
     ],
-    raven:{ who:'Белый Ворон', text:'Краски вернулись к берегу.', opts:[{ label:'Послушать Лавину', clarity:1, storm:0 }] },
-    lavina:{ who:'Лавина', text:'Берег снова наш. Пора возвращаться в лагерь.', opts:[{ label:'Завершить путь', clarity:1, storm:0, ending:true }] }
+    raven:{
+      who:'Белый Ворон',
+      text:'Не велика наука. Но берег снова узнаваем.',
+      opts:[{ label:'Посмотреть на Лавину', lesson:1, memory:1 }]
+    },
+    lavina:{
+      who:'Лавина',
+      text:'Больше никаких незнакомых находок без спроса. Пора к своим.',
+      opts:[{ label:'Завершить летопись', lesson:1, memory:1, ending:true }]
+    }
   }
 ];
 
-const KEY = 'vozrashchenieAlmanac_v10';
+const KEY = 'vozrashchenieAlmanac_duo_v2';
 let state = {
-  unlocked:0, current:0, path:'light',
-  found:[], picked:{}, clarity:0, storm:0,
-  actor:null, epilogueDone:false
+  unlocked:0, current:0, tone:'warm',
+  found:[], picked:{}, lesson:0, memory:0,
+  actor:null, epilogueDone:false, groveFlashShown:false
 };
 let lastNote = '';
+let flashTimer = null;
 const $ = id => document.getElementById(id);
 
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(_){} }
@@ -285,6 +318,16 @@ function load(){
   }catch(_){}
 }
 
+function triggerGroveFlash(){
+  if(state.groveFlashShown) return;
+  state.groveFlashShown = true;
+  save();
+  const el = $('flash');
+  el.classList.add('open');
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => el.classList.remove('open'), 1350);
+}
+
 function scenePhase(sc){
   const [first, second] = sc.order;
   if(state.picked[sc.id + ':' + first] === undefined) return 'first';
@@ -293,23 +336,32 @@ function scenePhase(sc){
   return 'done';
 }
 function isSceneComplete(sc){ return scenePhase(sc) === 'done'; }
-function spotNote(sp){ return sp.byPath ? (sp.byPath[state.path] || '') : (sp.note || ''); }
 
-function chroma(){
-  const total = SCENES.reduce((n,s)=>n+s.spots.length,0);
-  const f = state.found.length / Math.max(1,total);
-  const d = Object.keys(state.picked).length / (SCENES.length * 2);
-  return Math.max(0, Math.min(1, f * 0.55 + d * 0.4 + (state.path === 'light' ? 0.06 : -0.06)));
+function chroma(sc){
+  if(sc.id === 'east') return 1;
+  const totalSpots = SCENES.reduce((n,s)=>n+s.spots.length,0);
+  const spotRatio = state.found.length / Math.max(1, totalSpots);
+  if(sc.id === 'grove' && Object.keys(state.picked).filter(k=>k.startsWith('grove:')).length === 0 && state.found.length <= 2){
+    return 0.05;
+  }
+  if(state.current < SCENES.length - 1){
+    return Math.min(0.24, 0.05 + spotRatio * 0.2);
+  }
+  const dlgRatio = Object.keys(state.picked).length / (SCENES.length * 2);
+  const base = 0.25 + spotRatio * 0.35 + dlgRatio * 0.4;
+  return Math.max(0, Math.min(1, state.epilogueDone ? 1 : base));
 }
+
 function buildMask(sc){
-  if(sc.id === 'east') return 'none';
+  if(sc.id === 'east' || state.epilogueDone) return 'none';
   const g = [];
-  if(Object.keys(state.picked).some(k => k.startsWith(sc.id + ':'))){
-    g.push('radial-gradient(circle at 50% 56%, #000 0%, rgba(0,0,0,.4) 38%, transparent 68%)');
+  if(state.current === SCENES.length - 1 && Object.keys(state.picked).some(k => k.startsWith(sc.id + ':'))){
+    g.push('radial-gradient(circle at 50% 56%, #000 0%, rgba(0,0,0,.45) 40%, transparent 72%)');
   }
   sc.spots.forEach(sp => {
     if(state.found.includes(sp.id)){
-      g.push(`radial-gradient(circle at ${sp.x}% ${sp.y}%, #000 0%, rgba(0,0,0,.88) ${sp.r*.7}%, transparent ${sp.r*1.5}%)`);
+      const alpha = state.current === SCENES.length - 1 ? 0.9 : 0.28;
+      g.push(`radial-gradient(circle at ${sp.x}% ${sp.y}%, #000 0%, rgba(0,0,0,${alpha}) ${sp.r*.65}%, transparent ${sp.r*1.4}%)`);
     }
   });
   return g.length ? g.join(', ') : 'radial-gradient(circle at 0% 0%, transparent 0)';
@@ -321,15 +373,15 @@ function renderEpilogue(){
     el.classList.remove('open');
     return;
   }
-  const isStorm = state.path === 'storm' || state.storm > state.clarity;
-  $('epilogueTag').textContent = isStorm ? 'Эпилог · Прибой и вызов' : 'Эпилог · Свет и память';
-  $('epilogueTitle').textContent = isStorm
-    ? 'Берег удержан ценой шторма'
-    : 'Тихий прилив вернул краски';
-  $('epilogueBody').textContent = isStorm
-    ? 'У обломков старого корабля ветер стихает, но память о трещинах остаётся в каждом шаге. Лавина и Белый Ворон уходят от воды не с пустыми лапами — с опытом, который не даст племени оступиться в следующий раз.'
-    : 'Волна отступает, оставляя на песке ясные следы и тёплый отблеск маяка. Ничего не пришлось ломать ради ответа: оба кота возвращаются к лагерю, зная, что бережность тоже умеет держать курс.';
-  $('epilogueMeta').textContent = `Найдено меток: ${state.found.length} · Ясность ${state.clarity} / Шторм ${state.storm}`;
+  const isGuilt = state.tone === 'guilt' && state.memory > state.lesson;
+  $('epilogueTag').textContent = isGuilt ? 'Эпилог · Тяжёлый отблеск' : 'Эпилог · Запах апельсинов';
+  $('epilogueTitle').textContent = isGuilt
+    ? 'Краски вернулись, но осадок остался'
+    : 'Два голоса вернули берегу тепло';
+  $('epilogueBody').textContent = isGuilt
+    ? 'В воздухе витает аромат апельсинов, и котят снова слышно у сугробов. Лавина вынесла урок о чужих находках, но чувство вины ещё долго напоминает ей о ночной метели.'
+    : 'В воздухе витает ярко-выраженный аромат апельсинов. Котята вновь резвятся, роняя друг друга в сугробы, пока старшие готовят праздник. Лавина поняла, как всё исправить — не чудом, а честным разговором рядом с наставником.';
+  $('epilogueMeta').textContent = `Метоки: ${state.found.length} · Урок ${state.lesson} · Память ${state.memory}`;
   el.classList.add('open');
   el.scrollIntoView({ behavior:'smooth', block:'nearest' });
 }
@@ -338,21 +390,20 @@ function render(){
   const sc = SCENES[state.current];
   const phase = scenePhase(sc);
   const [first, second] = sc.order;
-  const ch = sc.id === 'east' ? 1 : chroma();
+  const ch = chroma(sc);
   const isLast = state.current === SCENES.length - 1;
-  const pathLabel = state.path === 'storm' ? 'Прибой и вызов' : 'Свет и память';
+  const stormLevel = sc.id === 'east' ? 0 : (sc.id === 'grove' && ch <= 0.08 ? 0.85 : Math.max(0.2, (1 - ch) * 0.75));
 
   $('scene').dataset.scene = sc.id;
   document.documentElement.style.setProperty('--chroma', ch.toFixed(3));
-  document.documentElement.style.setProperty('--storm', sc.id === 'east' ? '0' : (state.path === 'storm' ? '0.45' : '0'));
+  document.documentElement.style.setProperty('--storm', stormLevel.toFixed(3));
   $('scene').style.setProperty('--mask', buildMask(sc));
 
-  $('issueLine').textContent = `Морское племя · Линия: ${pathLabel}`;
   $('bgGray').src = 'assets/' + sc.file;
   $('bgColor').src = 'assets/' + sc.file;
   $('folio').textContent = sc.folio;
   $('meter').textContent = `Краски племени: ${Math.round(ch * 100)}%`;
-  $('statsText').textContent = `Линия: ${pathLabel} · Ясность ${state.clarity} / Шторм ${state.storm}`;
+  $('statsText').textContent = `Урок: ${state.lesson} · Память: ${state.memory}`;
 
   const strip = $('strip');
   strip.innerHTML = '';
@@ -361,7 +412,10 @@ function render(){
     b.textContent = item.name;
     b.disabled = i > state.unlocked;
     b.className = (i === state.current ? 'active ' : '') + (isSceneComplete(item) ? 'done' : '');
-    b.onclick = () => { state.current = i; state.actor = null; lastNote = ''; save(); render(); };
+    b.onclick = () => {
+      state.current = i; state.actor = null; lastNote = ''; save(); render();
+      if(SCENES[i].id === 'grove') triggerGroveFlash();
+    };
     strip.appendChild(b);
   });
 
@@ -386,14 +440,13 @@ function render(){
   sc.spots.forEach(sp => {
     const b = document.createElement('button');
     const done = state.found.includes(sp.id);
-    const note = spotNote(sp);
     b.className = 'spot' + (done ? ' found' : '') + (phase === 'spots' && nextSpot && nextSpot.id === sp.id ? ' next-step' : '');
     b.disabled = !(phase === 'spots' || done);
     b.style.left = sp.x + '%';
     b.style.top = sp.y + '%';
     b.onclick = () => {
       if(!state.found.includes(sp.id)) state.found.push(sp.id);
-      lastNote = note;
+      lastNote = sp.note;
       save(); render();
     };
     spotsEl.appendChild(b);
@@ -403,7 +456,7 @@ function render(){
     first: `Шаг 1/3: нажми на ${first === 'lavina' ? 'Лавину' : 'Белого Ворона'}.`,
     spots: `Шаг 2/3: коснись меток (${sc.spots.filter(s=>state.found.includes(s.id)).length}/${sc.spots.length}).`,
     second: `Шаг 3/3: нажми на ${second === 'lavina' ? 'Лавину' : 'Белого Ворона'}.`,
-    done: isLast ? 'Все главы пройдены — летопись завершена ниже.' : 'Глава завершена — нажми «Следующая глава →».'
+    done: isLast ? 'Разговор завершён — итог ниже.' : 'Глава завершена — нажми «Следующая глава →».'
   };
   $('captionText').textContent = lastNote || prompts[phase];
 
@@ -417,7 +470,7 @@ function render(){
     const key = sc.id + ':' + state.actor;
     bubble.classList.add('open');
     $('bubbleWho').textContent = dlg.who;
-    $('bubbleText').textContent = dlg.byPath ? (dlg.byPath[state.path] || '') : (dlg.text || '');
+    $('bubbleText').textContent = dlg.text;
     const optsEl = $('bubbleOpts');
     optsEl.innerHTML = '';
     dlg.opts.forEach((opt, idx) => {
@@ -427,10 +480,11 @@ function render(){
       if(state.picked[key] === idx) b.classList.add('picked');
       b.onclick = () => {
         if(state.picked[key] === undefined){
-          if(opt.path) state.path = opt.path;
-          state.clarity += opt.clarity || 0;
-          state.storm += opt.storm || 0;
+          state.lesson += opt.lesson || 0;
+          state.memory += opt.memory || 0;
+          if(opt.tone) state.tone = opt.tone;
         }
+        if(opt.note) lastNote = opt.note;
         state.picked[key] = idx;
         state.actor = null;
         if(opt.ending){
@@ -453,11 +507,12 @@ function render(){
 function resetStory(){
   localStorage.removeItem(KEY);
   state = {
-    unlocked:0, current:0, path:'light',
-    found:[], picked:{}, clarity:0, storm:0,
-    actor:null, epilogueDone:false
+    unlocked:0, current:0, tone:'warm',
+    found:[], picked:{}, lesson:0, memory:0,
+    actor:null, epilogueDone:false, groveFlashShown:false
   };
   lastNote = '';
+  $('flash').classList.remove('open');
   $('scene').classList.remove('reveal');
   render();
 }
@@ -472,6 +527,7 @@ $('nextChapterBtn').onclick = () => {
     state.actor = null;
     lastNote = '';
     save(); render();
+    if(SCENES[state.current].id === 'grove') triggerGroveFlash();
   }
 };
 $('resetBtn').onclick = resetStory;
